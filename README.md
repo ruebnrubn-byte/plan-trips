@@ -18,14 +18,14 @@ Esta página **no contiene ningún dato de la finca**. Todo vive en el Google Sh
 
 Las pestañas se crean solas. Cada equipo guarda una copia mientras no hay señal y la sube cuando vuelve la conexión.
 
-No suba a este repositorio respaldos JSON, el archivo de catálogo ni archivos de Excel con datos. Comparta el enlace `/exec` solo con el equipo de trabajo.
+La app ya trae el enlace del Sheets dentro del código, así que abre conectada en cualquier equipo. No suba a este repositorio respaldos JSON, el archivo de catálogo ni archivos de Excel con datos.
 
 ## Conectar el Google Sheets
 
 1. Cree un Google Sheets y abra **Extensiones → Apps Script**.
 2. Pegue el contenido de `Codigo_Sheets.gs` y guarde.
 3. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: *Yo*. Quién tiene acceso: *Cualquier usuario*.
-4. Abra la herramienta, pegue el enlace que termina en `/exec` y toque **Conectar**.
+4. Ponga el enlace que termina en `/exec` en `index.html`, en la constante `SHEETS`.
 5. La primera vez el Sheets está vacío: cargue el archivo de catálogo de la finca y la herramienta lo sube al Sheets.
 
 Después de cambiar el código del Sheets hay que publicar una versión nueva: **Implementar → Administrar implementaciones → editar → Versión nueva**.

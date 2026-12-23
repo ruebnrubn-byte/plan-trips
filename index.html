@@ -153,7 +153,7 @@ const D={"sheets": [{"name": "Trampeo y labores", "tables": [{"w": [89, 68, 68, 
 var listo=false;
 /* nada de la finca va en esta página: bloques, camas, variedades y nombre vienen del Google Sheets (pestaña Catálogo) */
 try{Object.keys(localStorage).forEach(k=>{const m=k.match(/^trips-(?!plan-)\w+-(v4|conteo|monitoreo|modo)$/);if(m&&localStorage.getItem("trips-plan-"+m[1])===null)localStorage.setItem("trips-plan-"+m[1],localStorage.getItem(k))})}catch(e){}
-const CATK="trips-plan-catalogo";
+const CATK="trips-plan-catalogo",SHEETS="https://script.google.com/macros/s/AKfycbzy5bO6JCUOfZEYoV4cyrLM8XO9sxroJ3vf6_Qf475DYrUh_IvnnX3oNdusmnTzbv45YQ/exec";
 function normCat(c){if(!c||!Array.isArray(c.bloques)||!c.bloques.length)return null;
  const nb=b=>{b=String(b??"").trim().replace(/^(bloque|b)\s*/i,"").toUpperCase();return /^\d($|T)/.test(b)?"0"+b:b};
  const bl=c.bloques.map(b=>({bloque:nb(b&&b.bloque),camas:Math.max(0,Math.round(+(b&&b.camas)||0)),variedades:(Array.isArray(b&&b.variedades)?b.variedades:String(b&&b.variedades||"").split(",")).map(v=>String(v).trim()).filter(Boolean)}));
@@ -746,7 +746,7 @@ const MONL={inc:"% incidencia de trips",bot:"Trips por botón",lpa:"Larvas por a
 const medM=(l,k)=>{const v=l.map(x=>x[k]).filter(x=>x!==null&&x!==undefined);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
 const flecha=(m,ant)=>{if(m===null||ant===null||!ant)return null;const d=Math.round(100*(m-ant)/ant),s=el("small",(d>0?" ▲":d<0?" ▼":" =")+Math.abs(d)+"%");s.className=d>0?"sube":d<0?"baja":"";s.title="Cambio frente al anterior";return s};
 let con=false;const CK="trips-plan-conteo";
-let C={url:"",filas:[],nube:[]};try{C=Object.assign(C,JSON.parse(localStorage.getItem(CK))||{})}catch(e){}
+let C={url:"",filas:[],nube:[]};try{C=Object.assign(C,JSON.parse(localStorage.getItem(CK))||{})}catch(e){}if(!C.url)C.url=SHEETS;
 const TIPOS=["Sacudido","Soplado","Aspirado","Monitoreo general"],PAL=["#2a78d6","#eb6834","#1baa7a","#eda100","#e87ba4","#008300","#4a3aa7","#e34948"];
 let cv={tipo:"",bloque:"",fecha:"",verTipo:"",periodo:"fecha",medida:"trips",ocultos:{},sel:"",parte:"reg",enviando:false};
 const guardarC=()=>{try{localStorage.setItem(CK,JSON.stringify(C));if(listo)autoSync()}catch(e){aviso("No se pudo guardar en este equipo. Suba la información antes de cerrar.")}};
@@ -1141,7 +1141,7 @@ function inicio(){const f=el("div");f.id="inicio";const b=el("div");b.className=
  b.append(el("h2","Plan de control de trips"),el("p","Los bloques, camas, variedades y todo lo anotado se guardan en el Google Sheets de la finca. Pegue el enlace para empezar."));
  const u=el("input");u.type="url";u.placeholder="https://script.google.com/macros/s/…/exec";u.value=C.url||"";u.ariaLabel="Enlace del Sheets";b.append(u);
  const est=el("p");est.className="est";
- boton(b,"Conectar","act",async()=>{const v=u.value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(v)){est.textContent="El enlace debe empezar por https://script.google.com/ y terminar en /exec.";return}
+ const cb=boton(b,"Conectar","act",async()=>{const v=u.value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(v)){est.textContent="El enlace debe empezar por https://script.google.com/ y terminar en /exec.";return}
   est.textContent="Conectando…";
   try{const j=await(await fetch(v)).json();if(!j.ok)throw 0;C.url=v;guardarC();const c=normCat(j.catalogo);
    if(c){localStorage.setItem(CATK,JSON.stringify(c));est.textContent="Listo. Abriendo…";location.reload()}
@@ -1159,7 +1159,7 @@ function inicio(){const f=el("div");f.id="inicio";const b=el("div");b.className=
   if(o.datos&&!Object.keys(S).length)try{localStorage.setItem(KEY,JSON.stringify(leerJSON(t)))}catch(e){}
   if(!MON.length){const l=leerMonJSON(t);if(l.length)localStorage.setItem(MK,JSON.stringify(l))}
   est.textContent="Listo. Abriendo…";location.reload()};
- document.body.append(f)}
+ document.body.append(f);if(C.url)cb.click()}
 render();listo=true;if(!CAT)inicio();else if(C.url)setTimeout(()=>sincronizar(true),700);
 if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
