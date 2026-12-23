@@ -106,6 +106,10 @@ td input{color:var(--fg)}.pc tbody td{font-size:12.5px}.pc .cd.f4>.cp{margin:0}.
 #cal #arbol button{display:flex;justify-content:space-between;width:100%;background:#fff;color:var(--fg);border-bottom:1px solid #eee;border-radius:0;padding:11px 12px 11px 28px;font-size:13px;font-weight:500}#cal #arbol button.plan{background:#e4eef2}#cal #arbol button.on{background:#ffd54a;font-weight:700}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#2b2c3a;color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;display:none;gap:10px;align-items:center;z-index:30;width:max-content;max-width:92vw}.pc #toast{bottom:24px}
 #toast.ver{display:flex}#toast button{background:none;border:0;color:#ffd54a;font-weight:700;font-size:13px}
+#prog{padding:0 2px}#prog .pt,#dia .pt{margin:4px 0 8px;font-weight:700;color:var(--os);text-align:center}#prog table{width:100%;table-layout:fixed;border-collapse:collapse;background:#fff}
+#prog th,#prog td{border:1px solid #d5d4e2;padding:0;height:38px}#prog th:first-child{width:96px}#prog thead th:first-child{background:#545386;color:#fff}#prog thead th{position:sticky;top:0;z-index:2;background:#fff}
+#prog button{width:100%;height:100%;min-height:38px;border:0;background:transparent;font:700 12.5px Montserrat,system-ui,sans-serif;color:#26243a;cursor:pointer}#prog button.sinE{background:repeating-linear-gradient(135deg,#fbe39b 0 4px,#fff6da 4px 9px)}
+@media (max-width:1340px){.pc #sem .tx small{display:none}}
 @media print{@page{size:A4 landscape;margin:5mm}body{display:block!important;height:auto;background:#fff}#lado,#cab,#tabs,#dias,footer,#sub,#toast,#cal,#menuF{display:none!important}#wrap{overflow:visible;height:auto}#wrap>table{zoom:.75}.titulo{display:block;padding:4px 8px}.titulo .tit{font-weight:700;font-size:15px}.titulo .sub{font-size:11px}td{-webkit-print-color-adjust:exact;print-color-adjust:exact}td.first{position:static}}
 .tablaC.frec,.pc .tablaC.frec{max-height:none;margin-top:4px}.tablaC.frec table{border-collapse:separate;border-spacing:0;table-layout:fixed}
 .tablaC.frec th{font-size:13px;padding:7px 5px;border-right:1px solid #7a79a8}.frec th small{display:block;font-weight:500;font-size:11px;color:#e2e2f4}
@@ -216,7 +220,12 @@ const PK=(c,w=week)=>"P!"+c.ref+sfx(w)+tsuf(c);
 const ponP=(c,on)=>{if(on)S[PK(c)]=1;else if(c.tt!=null)delete S[PK(c)];else S[PK(c)]=0};
 /* casillas de labores más el trampeo sin especificar que haya debajo */
 const conGen=l=>{const v=new Set,o=l.filter(x=>x.tipo=="chk");return o.concat(o.filter(x=>x.c.gen&&!v.has(x.c.ref)&&v.add(x.c.ref)).map(x=>({...x,c:x.c.gen})))};
-const isProgW=(c,w)=>S[PK(c,w)]??(c.tt==null&&!virt(w)&&COL.includes(c.bg)?1:0),isProg=c=>isProgW(c,week);
+const isProgW=(c,w)=>S[PK(c,w)]??(c.tt==null&&!virt(w)&&COL.includes(c.bg)?1:0),isProg=c=>progSemW(c,week);
+/* la programación de labores es por semana: basta un día marcado como programado; la ejecución sigue siendo por día */
+const hermanas=(c,w)=>tablaDe(0,w).rows[POS[0][c.ref][1]].c.filter(x=>x.edit=="chk"&&labor(x.ref)==labor(c.ref)).map(x=>c.tt!=null?{...x,tt:c.tt}:x);
+const progSemW=(c,w)=>hermanas(c,w).some(x=>isProgW(x,w));
+const ponSem=(c,on)=>{const h=hermanas(c,week);if(!on)h.forEach(x=>{if(isProgW(x,week))ponP(x,0)});else if(!progSemW(c,week))ponP(h[0],1)};
+const hechaOtroDia=c=>hermanas(c,week).some(x=>x.ref!=c.ref&&S[K(x)]);
 const tablaDe=(n,w)=>D.sheets[n].tables[w===0?0:1];
 const POS=D.sheets.map(s=>{const m={};s.tables.forEach((t,ti)=>t.rows.forEach((r,ri)=>r.c.forEach((c,ci)=>m[c.ref]=[ti,ri,ci])));return m});
 const refEn=(n,ref,ti)=>{const p=POS[n][ref];return D.sheets[n].tables[ti].rows[p[1]].c[p[2]].ref};
@@ -262,15 +271,18 @@ function aplicar(lista,celda){ /* lista: casillas; celda: se tocó una sola */
  if(!lista.length)return;const m=modo[cur];let n=0;marca();
  if(cur==0){
   const chk=lista.filter(x=>x.tipo=="chk"),gens=conGen(lista).slice(chk.length).filter(x=>isProg(x.c)||S[K(x.c)]);
-  if(m=="programar"){const on=!chk.every(x=>isProg(x.c));chk.forEach(x=>ponP(x.c,on));gens.forEach(x=>{if(isProg(x.c))ponP(x.c,0)});n=chk.length}
+  if(m=="programar"){const on=!chk.every(x=>isProg(x.c));chk.forEach(x=>ponSem(x.c,on));gens.forEach(x=>{if(isProg(x.c))ponSem(x.c,0)});n=chk.length}
   else if(m=="borrar"){
    /* en una sola casilla de trampeo se borra el tipo; si no tiene, lo que esté sin especificar */
    const z=celda&&chk[0]&&chk[0].c.tt!=null&&(isProg(chk[0].c)||S[K(chk[0].c)])?chk:chk.concat(gens);
-   z.forEach(x=>{if(isProg(x.c)||S[K(x.c)])n++;ponP(x.c,0);delete S[K(x.c)]})}
-  else{const obj=celda?chk:chk.concat(gens).filter(x=>isProg(x.c)),on=!obj.every(x=>S[K(x.c)]);
+   /* en un solo día se borra lo marcado; la programación de la semana solo se quita en una casilla sin marca o en la fila completa */
+   const varios=new Set(z.map(x=>x.d)).size>1;
+   z.forEach(x=>{const h=S[K(x.c)];if(h||((celda||varios)&&isProg(x.c)))n++;delete S[K(x.c)];if(varios||(celda&&!h))ponSem(x.c,0)})}
+  else if(!celda&&new Set(chk.map(x=>x.d)).size>1){hist.pop();return toast("Toque el día en que se hizo")}
+  else{const obj=celda?chk:chk.concat(gens).filter(x=>isProg(x.c)&&!hechaOtroDia(x.c)),on=!obj.every(x=>S[K(x.c)]);
    obj.forEach(x=>{if(on)S[K(x.c)]="✓";else delete S[K(x.c)]});
    /* al marcar un tipo, el trampeo sin especificar de ese día pasa a ese tipo */
-   if(celda&&on)gens.forEach(g=>{if(isProg(g.c)){ponP(g.c,0);ponP(chk[0].c,1)}delete S[K(g.c)]});
+   if(celda&&on)gens.forEach(g=>{if(isProg(g.c)){ponSem(g.c,0);ponSem(chk[0].c,1)}delete S[K(g.c)]});
    n=obj.length}
  }else{
   const slots=lista.filter(x=>x.tipo=="pro"||x.tipo=="eje"),pros=new Map,ejes=new Map;
@@ -394,13 +406,13 @@ function porColumna(f){
 function refresh(activo){
  for(const z of cells){const {c,td,i}=z;
   if(z.tipo=="calc")td.textContent=show(c,value(cur,c.ref));
-  else if(z.tipo=="chk"){const gh=c.gen&&S[K(c.gen)],gp=c.gen&&isProg(c.gen),p_=isProg(c);td.textContent=S[K(c)]||(gh&&c.tt==1?"✓":"");td.style.background=p_?(c.tt!=null?TT[c.tt][4]:COL[labor(c.ref)]):(bgOf(c)===OFF?OFF:"#fff");
+  else if(z.tipo=="chk"){const gh=c.gen&&S[K(c.gen)],gp=c.gen&&isProg(c.gen),p_=isProg(c);td.textContent=S[K(c)]||(gh&&c.tt==1?"✓":"");td.style.background=p_?(c.tt!=null?TT[c.tt][4]:COL[labor(c.ref)])+(S[K(c)]?"":"99"):(bgOf(c)===OFF?OFF:"#fff");
    if(c.tt!=null){td.classList.toggle("sinE",!p_&&!S[K(c)]&&!!(gh||gp));td.title=TT[c.tt][2]+(gh||gp?" · hay trampeo sin especificar":"")}}
   else if(z.tipo=="var")td.textContent=S[VK(c)]||"";
   else if(i!==activo&&i!==document.activeElement){i.value=S[K(c)]??(c.f?value(cur,c.ref):(c.v??""))}
   if(z.tipo=="eje"){const p=c.ref.replace(/\d+$/,x=>x-1);td.style.background=+value(cur,p)>0?AZUL:(bgOf(c)===OFF?OFF:"#fff")}
  }
- if(enDia())pinta.forEach(f=>f());
+ if(enDia()||enProg())pinta.forEach(f=>f());
 }
 function kpis(){
  const box=document.getElementById("kpis");if(!box||week<MINW)return;
@@ -470,9 +482,9 @@ function quitaFestivo(n,ti,cells,blancos,tipo){const base=n?6:5;D.sheets[n].tabl
 function vistaExcel(){const [V0,vt,nm]=vistaExcel0(),V={...V0},ws=virt(week)?[week,week+1]:[0,1];
  [0,1].forEach(ti=>{const w=ws[ti];tablaDe(0,w).rows.forEach((r,ri)=>r.c.forEach((c,ci)=>{const dst=D.sheets[0].tables[ti].rows[ri].c[ci].ref;
   if(ri==1&&!ci){V["1!"+dst]="De = deshierbe, Cr = creolina: ✓ hecho. Trampeo (Tr): E externo, I interno, A azules; mayúscula = hecho, minúscula = programado, * = hecho sin programar.";return}
-  if(c.edit!="chk"||labor(c.ref)!=1)return;const l=porTipo(c),h_=x=>S["1!"+x.ref+sfx(w)+tsuf(x)];
-  V["P!"+dst]=[c,...l].some(x=>isProgW(x,w))?1:0;
-  const tx=l.map((x,i)=>h_(x)?TT[i][3]+(isProgW(x,w)?"":"*"):isProgW(x,w)?TT[i][3].toLowerCase():"").join("");
+  if(c.edit!="chk")return;V["P!"+dst]=progSemW(c,w)?1:0;if(labor(c.ref)!=1)return;const l=porTipo(c),h_=x=>S["1!"+x.ref+sfx(w)+tsuf(x)];
+  V["P!"+dst]=[c,...l].some(x=>progSemW(x,w))?1:0;
+  const tx=l.map((x,i)=>h_(x)?TT[i][3]+(progSemW(x,w)?"":"*"):progSemW(x,w)?TT[i][3].toLowerCase():"").join("");
   if(tx||h_(c))V["1!"+dst]=(h_(c)?"✓":"")+tx}))});
  return [V,vt,nm]}
 function vistaExcel0(){if(!virt(week))return [S,[],NAME];
@@ -547,8 +559,14 @@ function datosResumen(){
  const B=new Map,bl=n=>{if(!B.has(n))B.set(n,{p:[0,0,0,0,0,0],h:[0,0,0,0,0,0],u:[-1e9,-1e9,-1e9,-1e9,-1e9,-1e9]});return B.get(n)};
  const anota=(b,i,abs,p,h)=>{if(dentro(abs)){b.p[i]+=p;b.h[i]+=h}if(h>0&&abs<=fin)b.u[i]=Math.max(b.u[i],abs)};
  rango(Math.min(primeraSem(),w),Math.max(1,w)).forEach(s=>{
-  tablaDe(0,s).rows.forEach(r=>{const n=r.c[0].v;if(typeof n!="string"||!n.startsWith("Bloque "))return;const b=bl(n);
-   r.c.forEach(c=>{if(c.edit!="chk")return;const x=col(c.ref)-5,todos_=x%3==1?[c,...porTipo(c)]:[c];anota(b,x%3,s*7+Math.floor(x/3),todos_.filter(q=>isProgW(q,s)).length,todos_.filter(q=>S["1!"+q.ref+sfx(s)+tsuf(q)]).length)})});
+  tablaDe(0,s).rows.forEach(r=>{const n=r.c[0].v;if(typeof n!="string"||!n.startsWith("Bloque "))return;const b=bl(n),U=new Map;
+   r.c.forEach(c=>{if(c.edit!="chk")return;const x=col(c.ref)-5,l=x%3,abs=s*7+Math.floor(x/3);
+    (l==1?[c,...porTipo(c)]:[c]).forEach(q=>{const k=l+"|"+(q.tt??(l==1?"g":"")),u=U.get(k)||{l,g:k=="1|g",p:false,h:false};U.set(k,u);
+     if(isProgW(q,s))u.p=true;if(S["1!"+q.ref+sfx(s)+tsuf(q)]&&abs<=fin){b.u[l]=Math.max(b.u[l],abs);u.h=true}})});
+   if(s!==w)return;
+   [0,1,2].forEach(l=>{const v=[...U.values()].filter(u=>u.l==l);let prog=v.filter(u=>u.p&&!u.g);const g=v.find(u=>u.g);
+    if(!prog.length&&g&&g.p)prog=[{h:v.some(u=>u.h)}];
+    if(prog.length){b.p[l]+=prog.length;b.h[l]+=prog.filter(u=>u.h).length}else b.h[l]+=v.filter(u=>u.h).length})});
   let n=null;
   tablaDe(1,s).rows.forEach(r=>{const a=r.c[0].v;if(typeof a=="string"&&a.startsWith("Bloque "))n=a;if(a==="Total")n=null;if(!n)return;const b=bl(n);
    r.c.forEach(c=>{if(c.edit!="pro"&&c.edit!="eje")return;const x=col(c.ref)-6,i=[5,3,4][x%3],abs=s*7+Math.floor(x/3);
@@ -588,7 +606,7 @@ function imagen(grupo,parte,d){
    t(ex?nf(b.h[i])+" "+un:nf(b.h[i])+" de "+nf(b.p[i])+" "+un,x+69,y+26,10.5,"#383A35",500);
    if(u)t(u,x+69,y+38,10.5,"#383A35",600)});y+=50});
  const av=avance();
- t("% = "+un+(grupo?" ejecutadas ÷ "+un+" programadas":" hechas ÷ "+un+" programadas")+(modoR=="dia"?" ese día.":av!==null?" de lunes a hoy ("+DLARGO[((av%7)+7)%7]+").":" en la semana."),16,y+16,11,"#4A4A66",500,"left");
+ t("% = "+un+(grupo?" ejecutadas ÷ "+un+" programadas":" hechas ÷ "+un+" programadas")+(modoR=="dia"?(grupo?" ese día.":" en la semana, hasta ese día."):av!==null?" de lunes a hoy ("+DLARGO[((av%7)+7)%7]+").":" en la semana."),16,y+16,11,"#4A4A66",500,"left");
  t("Debajo: lo hecho y la última fecha. ✓ = hecho sin programar. Casilla vacía = sin programar.",16,y+31,11,"#4A4A66",500,"left");
  return c.toDataURL("image/png")}
 function cronograma(){
@@ -1142,7 +1160,8 @@ const ico=(n,s=18)=>{const e=el("span");e.innerHTML=`<svg width="${s}" height="$
 const boton=(caja,t,i,f,cls)=>{const b=el("button");b.type="button";if(cls!=null)b.className=cls;if(i)b.append(ico(i));if(t)b.append(el("span",t));b.onclick=f;caja.append(b);return b};
 let pcV=true,imprime=false,diaV=null,verTodos=false,modoV="dia";try{modoV=localStorage.getItem("trips-plan-modo")||"dia"}catch(e){}
 function medir(){const antes=pcV;pcV=innerWidth>=900&&innerHeight>=480;if(antes!=pcV)zoom=pcV?1:.7;document.body.className=pcV?"pc":"mv"}
-const enDia=()=>!pcV&&!imprime&&modoV=="dia"&&!res&&!con&&week>=MINW;
+const enProg=()=>!imprime&&!res&&!con&&cur==0&&modo[0]=="programar"&&week>=MINW;
+const enDia=()=>!enProg()&&!pcV&&!imprime&&modoV=="dia"&&!res&&!con&&week>=MINW;
 const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));guardarC();if(C.url)sincronizar(false);else toast("Guardado en este equipo")}catch(e){aviso("No se pudo guardar. Descargue el Excel para conservar los datos.")}};
 const mover=n=>{let y=year,w=wk+n;if(w<1){y--;if(y<2026)return;w=weeksIn(y)}else if(w>weeksIn(y)){y++;if(y>2027)return;w=1}pick(y,w)};
 const SEC=[["Trampeo y labores","Labores",0,0,"lab"],["Soplado","Soplado",1,1,"so"],["Aspirado","Aspirado",1,2,"as"],["Sacudido","Sacudido",1,0,"sa"],["Conteo","Conteo",3,0,"con"],["Resumen","Resumen",2,"res","res"],["Resúmenes WhatsApp","WhatsApp",2,"wa","comp"]];
@@ -1184,8 +1203,8 @@ function render(){
   pie.append(sub,modos);
  }
  if(con){cells=[];vistaConteo()}else if(res)vistaResumen();else{
-  if(!pcV&&week>=MINW)franja();
-  tabla();if(enDia())vistaDia();barra();refresh()}
+  if(!pcV&&week>=MINW&&!enProg())franja();
+  tabla();if(enDia())vistaDia();else if(enProg())vistaProg();barra();refresh()}
  pie.hidden=pcV||!modos.children.length;
 }
 /* franja de días y cambio Por día / Semana completa */
@@ -1227,6 +1246,34 @@ function vistaDia(){
  }
  wrap.append(caja);wrap.scrollTop=y}
 /* ---- barra de herramientas ---- */
+/* programar la semana: un bloque por fila y una casilla por labor */
+function vistaProg(){
+ const wrap=$("wrap"),y=wrap.scrollTop;pinta=[];wrap.querySelector("table").hidden=true;
+ const caja=el("div");caja.id=pcV?"prog":"dia";const g=new Map;
+ cells.forEach(z=>{if(z.tipo!="chk"||z.d!=0)return;if(!g.has(z.bloque))g.set(z.bloque,[]);g.get(z.bloque).push(z)});
+ const NOM=["Deshierbe",...TT.map(t=>t[2]),"Creolina"],CORTO=["Desh.",...TT.map(t=>t[1]),"Creol."],FONDO=[COL[0],...TT.map(t=>t[4]),COL[2]];
+ const idx=c=>c.tt!=null?1+c.tt:labor(c.ref)?4:0;
+ caja.append(Object.assign(el("p","Programar semana "+wk+": toque dónde se debe hacer"),{className:"pt"}));
+ const tocar=(t,z)=>{t.onclick=()=>aplicar([z],true);t.ariaLabel=NOM[idx(z.c)]+" "+z.bloque};
+ const gen=zs=>(zs.find(z=>z.c.gen)||{c:{}}).c.gen;
+ if(pcV){const tb=el("table"),h=tb.createTHead().insertRow();h.append(el("th","Bloque"));
+  NOM.forEach((n,i)=>{const th=el("th"),b=el("button",n);b.style.background=FONDO[i];b.title="Todos los bloques";b.onclick=()=>aplicar([...g.values()].flat().filter(z=>idx(z.c)==i),false);th.append(b);h.append(th)});
+  const body=tb.createTBody();
+  g.forEach((zs,b)=>{const r=body.insertRow(),th=el("th"),n=el("button",b.replace("Bloque ",""));n.title="Todas las labores";n.onclick=()=>aplicar(zs,false);th.append(n);r.append(th);
+   zs.forEach(z=>{const t=el("button");tocar(t,z);r.insertCell().append(t);
+    pinta.push(()=>{const on=isProg(z.c),sin=!on&&z.c.gen&&isProg(z.c.gen);t.textContent=on?"Programado":sin?"Sin especificar":"";t.style.background=on?FONDO[idx(z.c)]:"";t.className=sin?"sinE":"";t.setAttribute("aria-pressed",on)})})});
+  caja.append(tb)}
+ else{const en=el("div");en.className="rl";en.append(el("span"),el("span"),el("b","Trampeo"),el("span"));caja.append(en);
+  g.forEach((zs,b)=>{const r=el("div");r.className="rw l";const n=el("button",b.replace("Bloque ",""));n.className="nb";n.onclick=()=>aplicar(zs,false);r.append(n);
+   const tr3=el("div");tr3.className="k3";
+   zs.forEach(z=>{const c=z.c,i=idx(c),t=el("button");tocar(t,z);
+    if(c.tt!=null){if(!c.tt)r.append(tr3);tr3.append(t)}else r.append(t);
+    pinta.push(()=>{const on=isProg(c);t.className="k "+(on?(c.tt!=null?"t"+c.tt:"p"+labor(c.ref)):"");t.replaceChildren(el("span",CORTO[i]));t.setAttribute("aria-pressed",on)})});
+   const q=gen(zs),av=el("small");av.className="avT";
+   if(q){tr3.append(av);pinta.push(()=>{const gp=isProg(q);av.hidden=!gp;tr3.classList.toggle("sinE",gp);if(gp)av.textContent="Programado sin especificar: toque el tipo"})}
+   caja.append(r)})}
+ wrap.append(caja);wrap.scrollTop=y;
+}
 const hayGen=()=>cells.some(x=>x.c.gen&&(isProg(x.c.gen)||S[K(x.c.gen)]));
 function barra(){
  const bar=$("modos"),sub=$("sub");if(week<MINW)return;
@@ -1234,7 +1281,7 @@ function barra(){
  ms.forEach(([id,i,t])=>boton(bar,t,i,()=>{modo[cur]=id;render()},"bt "+(modo[cur]==id?"on "+id:"")));
  {const u=boton(bar,pcV&&!cur?"":"Deshacer","un",deshacer,"bt");u.title=u.ariaLabel="Deshacer"}
  const m=modo[cur],q=(t,f,cls)=>boton(sub,t,"",f,"bt "+(cls||"")),sem="semana "+wk;
- const ayuda={hecho:enDia()?"":"De = deshierbe · TE = trampeo externo · TI = trampeo interno · TA = trampas azules · Cr = creolina. Toque una casilla, un bloque o un día para marcar lo cumplido."+(hayGen()?" Rayado = trampeo sin especificar: toque el tipo que corresponda.":""),programar:enDia()?"Toque una labor para ponerla o quitarla, o el número del bloque para todas.":"Toque una casilla, un bloque o un día para poner o quitar.",borrar:"Toque una casilla para borrarla, o borre de una vez lo de la "+sem+(cur?" en "+EST[est].toLowerCase():"")+" (las demás semanas no se tocan):"}[m];
+ const ayuda={hecho:enDia()?"":"De = deshierbe · TE = trampeo externo · TI = trampeo interno · TA = trampas azules · Cr = creolina. Lo resaltado está programado para la semana: toque la casilla del día en que se hizo."+(hayGen()?" Rayado = trampeo sin especificar: toque el tipo que corresponda.":""),programar:cur?"":"Toque una labor para ponerla o quitarla de la semana, o el número del bloque para todas."+(pcV?" El título de una labor la pone en todos los bloques.":""),borrar:(cur?"Toque una casilla para borrarla":"Toque una casilla para borrar su marca (si no tiene, quita la programación de la semana)")+", o borre de una vez lo de la "+sem+(cur?" en "+EST[est].toLowerCase():"")+" (las demás semanas no se tocan):"}[m];
  if(ayuda)sub.append(el("p",ayuda));
  if(m=="programar"&&!virt(week))q("Volver al plan sugerido",()=>{marca();conGen(cells).forEach(x=>delete S[PK(x.c)]);save();refresh();toast("Plan sugerido de la "+sem,true)});
  if(week>MINW&&(m=="programar"||(cur==1&&m=="anotar")))q(cur?"Copiar programado de la semana anterior (las 3 estrategias)":"Copiar programación de la semana anterior",()=>{
@@ -1251,7 +1298,7 @@ function barra(){
 }
 {const t=new Date(),th=new Date(t.getFullYear(),t.getMonth(),t.getDate()+3-(t.getDay()+6)%7),y=th.getFullYear(),w=1+Math.floor(Math.round((th-new Date(y,0,1))/864e5)/7),i=semIdx(y,w);if(i>=MINW&&y<=2027){year=y;wk=w;week=i}}
 let anchoV=innerWidth;addEventListener("resize",()=>{if(innerWidth==anchoV)return;anchoV=innerWidth;render()});
-addEventListener("beforeprint",()=>{if(!pcV&&modoV=="dia"){imprime=true;render()}});addEventListener("afterprint",()=>{if(imprime){imprime=false;render()}});
+addEventListener("beforeprint",()=>{if(enProg()||(!pcV&&modoV=="dia")){imprime=true;render()}});addEventListener("afterprint",()=>{if(imprime){imprime=false;render()}});
 document.fonts?.load("600 12px Montserrat").then(()=>{if(res||con)render()});
 const SK="trips-plan-sync";let SY={base:{},hora:"",error:false};try{SY=Object.assign(SY,JSON.parse(localStorage.getItem(SK)))}catch(e){}
 const guardarSY=()=>{try{localStorage.setItem(SK,JSON.stringify(SY))}catch(e){}};
