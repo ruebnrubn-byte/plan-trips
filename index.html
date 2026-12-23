@@ -87,7 +87,9 @@ body.mv{display:flex;flex-direction:column}.mv #wrap{flex:1;padding:0 0 16px}
 .est.gr{display:flex;flex-direction:column}.graf{overflow-x:auto;overflow-y:hidden;flex:1;min-height:200px}.graf canvas{display:block}.vacio{color:#5c5c72;text-align:center;border:1px dashed #c5cdd4;border-radius:8px;padding:30px 12px;margin:4px 0}
 td input{color:var(--fg)}.pc tbody td{font-size:12.5px}.pc .cd.f4>.cp{margin:0}.imgs{justify-content:center}
 .pc .tablaC table{font-size:11.5px}.pc .tablaC th{font-size:10.5px;padding:6px 2px}.pc .tablaC td{padding:1px 1px;font-size:11.5px}.pc .tablaC td button{width:24px;height:26px}
-.pc #cab .bt{padding:0 9px}.pc #cab,.pc #modos{gap:6px}.pc #sem .fl{width:30px}.pc #sem .tx{padding:0 9px}
+#estado{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:0;font-weight:600;font-size:12.5px;color:inherit;white-space:nowrap;height:42px}#estado i{display:grid;place-items:center;width:48px;height:36px;border-radius:18px;color:#fff}
+#estado.ok i{background:#2f7d4f}#estado.pend i{background:#fbd46a;color:#4d3800}#estado.err i{background:#b3261e}#estado.sube i{background:#2a6fb8}#estado.sube svg{animation:giraE 1s linear infinite}@keyframes giraE{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#estado.sube svg{animation:none}}
+.pc #estado{height:38px}.pc #cab .bt{padding:0 9px}.pc #cab,.pc #modos{gap:6px}.pc #sem .fl{width:30px}.pc #sem .tx{padding:0 9px}
 .mv footer:has(#sub:not([hidden]))~#toast{bottom:165px}
 @media (max-width:385px){.rw.l .k{font-size:10.3px}.mv #modos .bt{font-size:11px;gap:3px;padding:0 2px}.mv #modos svg{width:15px;height:15px}.rw.f{grid-template-columns:64px minmax(0,1fr) 78px 78px;gap:6px}}
 }
@@ -1174,9 +1176,9 @@ function render(){
   if(!con){semana(cab);boton(cab,"","cal",calendar,"bt").ariaLabel="Calendario"}
   const e=el("span");e.className="sp";cab.append(e,modos);document.body.insertBefore(sub,$("wrap"));
   if(!res&&!con){const c=boton(cab,cur?"Compartir":"","comp",share,"bt");c.title="Compartir Excel";c.ariaLabel="Compartir Excel"}
-  if(!con)boton(cab,"Guardar","sv",guardar,"bt pr");
+  botonEstado(cab);
  }else{
-  const f=el("div");f.className="a";f.append(el("h1",FINCA+" · Trips"));boton(f,"","sv",guardar,"q").ariaLabel="Guardar";boton(f,"","puntos",menu,"q").ariaLabel="Más opciones";cab.append(f);if(!con)semana(cab);
+  const f=el("div");f.className="a";f.append(el("h1",FINCA+" · Trips"));botonEstado(f);boton(f,"","puntos",menu,"q").ariaLabel="Más opciones";cab.append(f);if(!con)semana(cab);
   SEC.forEach(s=>boton(tabs,s[1],"",()=>ir(s),s===sec?"on":""));
   const on=tabs.querySelector(".on");tabs.scrollLeft=on.offsetLeft-(tabs.clientWidth-on.offsetWidth)/2;
   pie.append(sub,modos);
@@ -1230,7 +1232,7 @@ function barra(){
  const bar=$("modos"),sub=$("sub");if(week<MINW)return;
  const ms=cur==0?[["hecho","ok","Marcar"],["programar","cal","Programar"],["borrar","er","Borrar"]]:[["anotar","pen","Anotar"],["borrar","er","Borrar"]];
  ms.forEach(([id,i,t])=>boton(bar,t,i,()=>{modo[cur]=id;render()},"bt "+(modo[cur]==id?"on "+id:"")));
- boton(bar,"Deshacer","un",deshacer,"bt");
+ {const u=boton(bar,pcV&&!cur?"":"Deshacer","un",deshacer,"bt");u.title=u.ariaLabel="Deshacer"}
  const m=modo[cur],q=(t,f,cls)=>boton(sub,t,"",f,"bt "+(cls||"")),sem="semana "+wk;
  const ayuda={hecho:enDia()?"":"De = deshierbe · TE = trampeo externo · TI = trampeo interno · TA = trampas azules · Cr = creolina. Toque una casilla, un bloque o un día para marcar lo cumplido."+(hayGen()?" Rayado = trampeo sin especificar: toque el tipo que corresponda.":""),programar:enDia()?"Toque una labor para ponerla o quitarla, o el número del bloque para todas.":"Toque una casilla, un bloque o un día para poner o quitar.",borrar:"Toque una casilla para borrarla, o borre de una vez lo de la "+sem+(cur?" en "+EST[est].toLowerCase():"")+" (las demás semanas no se tocan):"}[m];
  if(ayuda)sub.append(el("p",ayuda));
@@ -1257,7 +1259,14 @@ let syncOn=false,syncOtra=false,tSync;
 function cambiosPlan(){const c=[];for(const k in S)if(S[k]!==SY.base[k])c.push(k);for(const k in SY.base)if(!(k in S))c.push(k);return c}
 function estadoSync(){if(!C.url)return "Sheets sin conectar";if(syncOn)return "Sincronizando…";const n=cambiosPlan().length+C.filas.length;
  if(SY.error)return "Sin señal: "+n+" cambio(s) quedan en este equipo";return n?n+" cambio(s) sin subir":SY.hora?"Al día con el Sheets ("+SY.hora+")":"Aún no sincronizado"}
-const pintaSync=()=>{const e=$("syncE");if(e)e.textContent=estadoSync()};
+const pintaSync=()=>{const e=$("syncE");if(e)e.textContent=estadoSync();pintaEstado()};
+/* estado de la sincronización, siempre visible arriba; al tocarlo guarda y sincroniza */
+const NUBE='<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.7 4.7 0 0 0 7 18.5z"/>',NUB={ok:NUBE+'<path d="M9 13.6l2.2 2.2 4-4.2"/>',pend:NUBE+'<path d="M12 16.2v-5M9.9 13l2.1-2.1 2.1 2.1"/>',err:NUBE+'<path d="M10 11.8l4 4M14 11.8l-4 4"/>',sube:'<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>'};
+function nivelSync(){if(!C.url)return ["err","Sin conectar"];const n=cambiosPlan().length+C.filas.length;
+ if(syncOn)return ["sube","Subiendo…"];if(SY.error||!navigator.onLine)return ["err",n?n+" sin subir":"Sin señal"];if(n)return ["pend",n+" sin subir"];return SY.hora?["ok","Guardado"]:["pend","Sin sincronizar"]}
+function pintaEstado(b=$("estado")){if(!b)return;const [k,t]=nivelSync();b.className="est_ "+k;b.innerHTML='<span></span><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+NUB[k]+'</svg></i>';b.firstChild.textContent=t;b.title=estadoSync()+". Toque para guardar y sincronizar.";b.ariaLabel=b.title}
+function botonEstado(caja){const b=el("button");b.type="button";b.id="estado";b.onclick=guardar;caja.append(b);pintaEstado(b)}
+addEventListener("online",()=>{pintaSync();if(listo&&CAT&&C.url)sincronizar(true)});addEventListener("offline",pintaSync);
 function autoSync(){if(!listo||!CAT||!C.url)return;if(syncOn){syncOtra=true;return}pintaSync();clearTimeout(tSync);tSync=setTimeout(()=>sincronizar(true),20000)}
 const LABN=["Deshierbe","Trampeo","Creolina"];
 /* descripción legible de cada dato, para la pestaña Plan del Sheets */
