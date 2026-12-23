@@ -103,6 +103,13 @@ td input{color:var(--fg)}.pc tbody td{font-size:12.5px}.pc .cd.f4>.cp{margin:0}.
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#2b2c3a;color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;display:none;gap:10px;align-items:center;z-index:30;width:max-content;max-width:92vw}.pc #toast{bottom:24px}
 #toast.ver{display:flex}#toast button{background:none;border:0;color:#ffd54a;font-weight:700;font-size:13px}
 @media print{@page{size:A4 landscape;margin:5mm}body{display:block!important;height:auto;background:#fff}#lado,#cab,#tabs,#dias,footer,#sub,#toast,#cal,#menuF{display:none!important}#wrap{overflow:visible;height:auto}#wrap>table{zoom:.75}.titulo{display:block;padding:4px 8px}.titulo .tit{font-weight:700;font-size:15px}.titulo .sub{font-size:11px}td{-webkit-print-color-adjust:exact;print-color-adjust:exact}td.first{position:static}}
+.tablaC.frec,.pc .tablaC.frec{max-height:none;margin-top:4px}.tablaC.frec table{border-collapse:separate;border-spacing:0;table-layout:fixed}
+.tablaC.frec th{font-size:13px;padding:7px 5px;border-right:1px solid #7a79a8}.frec th small{display:block;font-weight:500;font-size:11px;color:#e2e2f4}
+.tablaC.frec td{border:solid #d3d5e0;border-width:0 1px 1px 0;padding:7px 9px;font-size:12px;text-align:left;line-height:1.45;white-space:normal;color:var(--fg)}
+.frec th.lab{width:84px}.frec th:first-child,.tablaC.frec td.fijo{position:sticky;left:0;z-index:1;width:78px;min-width:78px}.frec th:first-child{z-index:2}.tablaC.frec td.fijo{background:#fff;border-left-width:1px;font-weight:700;font-size:15px}.frec td.fijo small{display:block;font-weight:500;font-size:11px;color:#5c5c72}
+.tablaC.frec td.lab{font-weight:600;width:84px}.tablaC.frec tr.nb_ td{border-top:2px solid #a9a9c8}.tablaC.frec td.n0{text-align:center;color:#5c5c72;background:#f7f7fb}
+.frec .u{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.frec .v{background:#d3ead0}.frec .a{background:#fce3a8}.frec .r{background:#f4b6b0}.frec th.lab,.tablaC.frec td.lab{position:sticky;left:78px;z-index:1}.frec th.lab{z-index:2}.tablaC.frec td.lab{background:#fff}
+.frec tr.nb_ td{border-top:2px solid #a9a9c8}#resumen .mas{display:block;margin:6px auto 0}
 .pestR{margin-bottom:6px}.pestR .sg{max-width:420px;margin:0 auto}
 #crono .crg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}.mv #crono .crg{grid-template-columns:1fr}
 .crley{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:0 0 8px;align-items:center}.crley span{display:inline-flex;align-items:center;gap:5px}
@@ -596,9 +603,12 @@ const diaGris=d=>d==6||(!virt(week)&&d==4);
 function vistaResumen(){
  const wrap=$("wrap");wrap.replaceChildren();cells=[];
  if(week<MINW){const p=el("p","La semana "+wk+" de "+year+" está fuera del plan. El plan va de la semana 1 de 2026 a la última de 2027.");p.style.padding="0 12px";wrap.append(p);return}
+ if(parteR!="res"&&modoR=="fre")modoR="sem";
+ const vistas=[["Un día","dia"],["Semana","sem"],...(parteR=="res"?[["Frecuencia","fre"]]:[])],cambiaV=v=>{modoR=v;render()};
+ if(modoR=="fre"){const r=el("div");r.id="resumen";segmento(r,vistas,modoR,cambiaV);wrap.append(r);vistaFrecuencia(r);return}
  const d=datosResumen(),r=el("div");r.id="resumen";
  r.append(Object.assign(el("p",parteR=="res"?"Toque un bloque para ver sus conteos y las fechas de cada labor. El % es camas ejecutadas ÷ camas programadas.":"Toque un bloque del cronograma para ver su resumen a un lado. Toque una imagen para compartirla."),{className:"ayudaR"}));
- segmento(r,[["Un día","dia"],["Semana","sem"]],modoR,v=>{modoR=v;render()});
+ segmento(r,vistas,modoR,cambiaV);
  {const av=avance();r.append(Object.assign(el("p",modoR=="dia"?"Un día: muestra solo lo programado y hecho el día que elija abajo.":av!==null?"Semana: suma lo programado y hecho de lunes a hoy ("+DLARGO[((av%7)+7)%7]+").":"Semana: suma lo programado y hecho de lunes a domingo."),{className:"ayudaR"}))}
  if(modoR=="dia"){const f=el("div");f.className="dy";["Lu","Ma","Mi","Ju","Vi","Sá","Do"].forEach((n,i)=>{const a=monday(year,wk);a.setDate(a.getDate()+i);const b=el("button",n);b.append(el("b",a.getDate()));if(i==diaR)b.className="on";b.onclick=()=>{diaR=i;render()};f.append(b)});r.append(f)}
  if(parteR=="res"){const dib=explorar(r,d);wrap.append(r);dib();return}
@@ -609,6 +619,41 @@ function vistaResumen(){
   const h=el("div");h.className="tituloR";h.append(el("b",tit));boton(h,urls.length>1?"Compartir las 2":"Compartir imagen","comp",()=>enviar(urls.map((u,i)=>aArchivo(u,nombre(i)))),"bt pr");const c=el("div");c.className="cd";c.append(h);r.append(c);
   const f=el("div");f.className="imgs";urls.forEach((u,i)=>{const im=el("img");im.src=u;im.alt=tit;im.title="Toque para compartir esta imagen";im.onclick=()=>enviar([aArchivo(u,nombre(i))]);f.append(im)});c.append(f)});
  wrap.append(r)}
+/* ---- frecuencia: semanas en columnas; veces, % de camas, fechas y promedio de días ---- */
+const frec={est:"",vacios:false},ORDEN=[1,2,0];
+/* recorre todas las semanas con datos, también las que llevan @n */
+function datosFrecuencia(){
+ const M=new Map,sem=new Set;
+ semanasConDatos().forEach(s=>{let b=null;tablaDe(1,s).rows.forEach(r=>{const a=r.c[0].v;
+  if(typeof a=="string"&&a.startsWith("Bloque ")){const n=a.replace("Bloque ","");if(!M.has(n))M.set(n,{camas:0,reg:[[],[],[]]});b=M.get(n);b.camas=+value(1,"B"+r.c[0].ref.slice(1),s)||b.camas}
+  if(a==="Total")b=null;if(!b)return;
+  r.c.forEach(c=>{if(c.edit!="eje")return;const x=col(c.ref)-6,n=+S["2!"+c.ref+sfx(s)]||0;if(n>0){b.reg[x%3].push({d:s*7+Math.floor(x/3),n});sem.add(s)}})})});
+ M.forEach(b=>b.reg.forEach(r=>r.sort((x,y)=>x.d-y.d)));if(!sem.size)sem.add(Math.floor(hoyAbs()/7));
+ return {semanas:rango(Math.min(...sem),Math.max(...sem)),todos:[...M].sort((a,b)=>a[0].localeCompare(b[0],"es",{numeric:true}))}}
+function promedioDias(r){if(r.length==1)return "1 semanal";const n=(r[r.length-1].d-r[0].d)/(r.length-1),e=Math.floor(n);return n==1?"Cada día":n==e?"Cada "+e+" días":"Cada "+e+" o "+(e+1)+" días"}
+function vistaFrecuencia(r){
+ const DS=["Lu","Ma","Mi","Ju","Vi","Sá","Do"],MS=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],dia=d=>{const f=monday(2026,52);f.setDate(f.getDate()+d);return f};
+ const c=el("div"),labores=frec.est===""?ORDEN:[+frec.est],{semanas,todos}=datosFrecuencia();c.className="cd";r.append(c);
+ c.append(el("h3","Frecuencia por bloque y semana"));
+ segmento(c,[["Las tres",""],["Soplado","1"],["Aspirado","2"],["Sacudido","0"]],frec.est,v=>{frec.est=v;render()});
+ const con_=todos.filter(([,b])=>labores.some(e=>b.reg[e].length)),nSin=todos.length-con_.length,filas=frec.vacios?todos:con_;
+ if(filas.length){
+  const w=el("div"),t=el("table"),q=el("tr");w.className="tablaC frec";t.style.minWidth=(78+(labores.length>1?84:0)+semanas.length*165)+"px";
+  q.append(el("th","Bloque"));if(labores.length>1)q.append(Object.assign(el("th","Labor"),{className:"lab"}));
+  semanas.forEach(s=>{const a=dia(s*7),z=dia(s*7+6),h=el("th","Semana "+semanaISO(isoD(a)).s);h.append(el("small",a.getDate()+(a.getMonth()==z.getMonth()?"":" "+MS[a.getMonth()])+" al "+z.getDate()+" "+MS[z.getMonth()]));q.append(h)});t.append(q);
+  filas.forEach(([bloque,b])=>labores.forEach((e,i)=>{const tr=el("tr");
+   if(!i){tr.className="nb_";const x=el("td",bloque);x.className="fijo";x.rowSpan=labores.length;x.append(el("small",b.camas.toLocaleString("es-CO")+" camas"));tr.append(x)}
+   if(labores.length>1){const x=el("td",EST[e]);x.className="lab";tr.append(x)}
+   semanas.forEach(s=>{const v=b.reg[e].filter(x=>Math.floor(x.d/7)==s),td=el("td");
+    if(!v.length){td.className="n0";td.textContent="0 veces"}
+    else{const p=b.camas?Math.round(100*v.reduce((a,x)=>a+x.n,0)/b.camas):null,u=el("div");td.className=p===null?"":p>=90?"v":p>=60?"a":"r";
+     u.className="u";u.append(el("b",v.length+(v.length==1?" vez":" veces")),el("b",p===null?"—":p+"%"));
+     td.append(u,el("div",v.map(x=>DS[((x.d%7)+7)%7]+" "+dia(x.d).getDate()).join(", ")),el("div",promedioDias(v)))}
+    tr.append(td)});t.append(tr)}));
+  w.append(t);c.append(w);requestAnimationFrame(()=>w.scrollLeft=w.scrollWidth)}
+ else c.append(Object.assign(el("p","Todavía no hay camas ejecutadas para mostrar."),{className:"vacio"}));
+ if(nSin)boton(c,frec.vacios?"Ocultar bloques sin registros":"Ver bloques sin registros ("+nSin+")","",()=>{frec.vacios=!frec.vacios;render()},"mas");
+ c.append(Object.assign(el("p","% = camas ejecutadas en la semana / camas del bloque; pasa de 100 % si se repite el bloque. La frecuencia es el promedio de días entre los registros de esa semana."),{className:"ayudaR"}))}
 /* ---- correlación por bloque: conteos y actividades físicas ---- */
 let rb=null;const verS={t:1,l:1,e:[1,1,1]};
 const TC=[["Sacudido","Sa","#e8890c"],["Soplado","So","#2f7fc4"],["Aspirado","As","#8a4fb5"]],CT="#2b2c3a",CL="#1baa7a";
