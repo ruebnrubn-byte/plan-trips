@@ -27,7 +27,7 @@ tr.rep{display:none}thead td{position:sticky;top:0;z-index:3}thead td.first{z-in
 /* ===== PC ===== */
 body.pc{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
 .pc #lado{grid-row:1/-1;background:var(--os);color:#dcdcf0;padding:18px 12px;display:flex;flex-direction:column;gap:3px;overflow:auto}
-#lado h1{font-size:19px;margin:0 8px;color:#fff}#lado small{margin:0 8px 14px;color:#c6c6e4;font-size:12px}#lado #syncE{margin:4px 10px 10px;font-size:11px}#inicio{position:fixed;inset:0;z-index:60;background:#EEF0F4;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}#inicio .caja{background:#fff;max-width:470px;width:100%;border-radius:14px;padding:22px 22px 18px;box-shadow:0 6px 24px #0002}#inicio h2{margin:0 0 8px;color:#545386}#inicio p{font-size:14px;line-height:1.45}#inicio input[type=url]{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px;font:inherit;border:1px solid #c5cdd4;border-radius:8px}#inicio .est{color:#545386;min-height:1.3em;font-size:13px}#inicio button{display:inline-flex;gap:8px;align-items:center}
+#lado h1{font-size:19px;margin:0 8px;color:#fff}#lado small{margin:0 8px 14px;color:#c6c6e4;font-size:12px}#lado #syncE{margin:4px 10px 10px;font-size:11px}#flot{position:fixed;z-index:90;pointer-events:none;background:#fff;border:1px solid #d9dbe6;border-radius:10px;box-shadow:0 6px 22px #0003;padding:8px 11px;font-size:12px;min-width:170px;max-width:300px;color:#383A35}#flot[hidden]{display:none}#flot b{display:block;margin-bottom:5px;color:#545386;font-size:13px}#flot div{display:flex;align-items:center;gap:7px;line-height:1.55}#flot i{width:9px;height:9px;border-radius:50%;flex:none}#flot span{flex:1;font-weight:600;white-space:nowrap}#flot em{font-style:normal;color:#5d5d70;white-space:nowrap}#inicio{position:fixed;inset:0;z-index:60;background:#EEF0F4;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}#inicio .caja{background:#fff;max-width:470px;width:100%;border-radius:14px;padding:22px 22px 18px;box-shadow:0 6px 24px #0002}#inicio h2{margin:0 0 8px;color:#545386}#inicio p{font-size:14px;line-height:1.45}#inicio input[type=url]{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px;font:inherit;border:1px solid #c5cdd4;border-radius:8px}#inicio .est{color:#545386;min-height:1.3em;font-size:13px}#inicio button{display:inline-flex;gap:8px;align-items:center}
 #lado button{display:flex;gap:10px;align-items:center;padding:0 10px;height:40px;flex:none;border:0;border-radius:9px;font-weight:600;font-size:13px;background:none;color:#dcdcf0;text-align:left}
 #lado button:hover{background:#4e4d80}#lado button.on{background:#fff;color:var(--os)}#lado hr{width:100%;border:0;border-top:1px solid #5d5c90;margin:10px 0}
 #lado .zoom{display:flex;align-items:center;gap:4px;padding:0 10px;font-size:13px;font-weight:600}#lado .zoom span{flex:1}#lado .zoom button{width:36px;height:34px;justify-content:center;background:#56558a;padding:0}
@@ -635,7 +635,7 @@ function explorar(r,d){
   gr=el("div");gr.className="graf";der.append(gr);
   const ev=ejecuciones(rb),p=el("p");p.className="exev";
   p.textContent=ev.length?"Actividades ejecutadas: "+ev.map(e=>fcorta(e.f).slice(0,5)+" "+TC[e.t][0].toLowerCase()+" ("+e.camas+" camas)").join(" · "):"Sin actividades físicas ejecutadas registradas en las semanas del plan.";
-  der.append(p,Object.assign(el("p",(verS.m?"Puntos: promedio de las variedades monitoreadas ese día":"Puntos: promedio de las camas contadas ese día")+" (barra = ± 1 desviación estándar). Líneas verticales: días en que se ejecutó cada estrategia. Toque la gráfica para ver el valor."),{className:"ayudaR"}))};
+  der.append(p,Object.assign(el("p",(verS.m?"Puntos: promedio de las variedades monitoreadas ese día":"Puntos: promedio de las camas contadas ese día")+". Líneas verticales: días en que se ejecutó cada estrategia. Pase el mouse o toque la gráfica para ver los datos de cada fecha (promedio ± desviación)."),{className:"ayudaR"}))};
  const dibujar=()=>{if(gr)graficaCorr(gr,rb,pcV?320:260)};
  llenar();return dibujar}
 function graficaCorr(cont,nom,H){
@@ -651,7 +651,7 @@ function graficaCorr(cont,nom,H){
  const cnv=el("canvas");cont.append(cnv);
  const W=Math.max(cont.clientWidth||320,nd*24+50),k=window.devicePixelRatio||1;cnv.width=W*k;cnv.height=H*k;cnv.style.width=W+"px";cnv.style.height=H+"px";
  const x=cnv.getContext("2d");x.scale(k,k);x.font="11px Montserrat,system-ui,sans-serif";
- const max=Math.max(1,...series.flatMap(s=>Object.values(s.d).map(p=>p.m+p.de)));
+ const max=Math.max(1,...series.flatMap(s=>Object.values(s.d).map(p=>p.m)));
  let paso=Math.pow(10,Math.floor(Math.log10(max/4)));[1,2,5,10].some(f=>{if(max/(paso*f)<=5){paso*=f;return true}});
  const tope=Math.ceil(max/paso)*paso,izq=34,der=12,arr=26,ab=30,px=d=>izq+(W-izq-der)*(d-d0)/nd,py=v=>arr+(H-arr-ab)*(1-v/tope),pts=[],lin=[];
  x.textAlign="right";x.textBaseline="middle";for(let v=0;v<=tope+1e-9;v+=paso){x.strokeStyle="#e4e4ec";x.lineWidth=1;x.beginPath();x.moveTo(izq,py(v));x.lineTo(W-der,py(v));x.stroke();x.fillStyle="#66667a";x.fillText(num(v),izq-5,py(v))}
@@ -663,10 +663,8 @@ function graficaCorr(cont,nom,H){
  /* conteos: promedio ± desviación */
  series.forEach((s,n)=>{const dx=(n-(series.length-1)/2)*5,ks=Object.keys(s.d).sort();x.strokeStyle=x.fillStyle=s.color;x.lineWidth=2;x.beginPath();
   ks.forEach((f,i)=>{const p=s.d[f];i?x.lineTo(px(dia(f))+dx,py(p.m)):x.moveTo(px(dia(f))+dx,py(p.m))});x.stroke();x.lineWidth=1.3;
-  ks.forEach(f=>{const p=s.d[f],X=px(dia(f))+dx;if(p.de){const a=py(p.m+p.de),b=py(Math.max(0,p.m-p.de));x.beginPath();x.moveTo(X,a);x.lineTo(X,b);x.moveTo(X-4,a);x.lineTo(X+4,a);x.moveTo(X-4,b);x.lineTo(X+4,b);x.stroke()}
-   x.beginPath();x.arc(X,py(p.m),3.5,0,7);x.fill();pts.push({X,Y:py(p.m),t:s.nom+" · "+fcorta(f).slice(0,5)+": media "+num(p.m)+" ± "+num(p.de)+" (n="+p.n+")"})})});
- cnv.onclick=e=>{const r=cnv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let q=null,dd=24;pts.forEach(p=>{const h=Math.hypot(p.X-mx,p.Y-my);if(h<dd){dd=h;q=p}});
-  if(!q){let dl=8;lin.forEach(l=>{const h=Math.abs(l.X-mx);if(h<dl){dl=h;q=l}})}if(q)toast(q.t)};
+  ks.forEach(f=>{const p=s.d[f],X=px(dia(f))+dx;x.beginPath();x.arc(X,py(p.m),3.5,0,7);x.fill();pts.push({X,Y:py(p.m),t:s.nom+" · "+fcorta(f).slice(0,5)+": media "+num(p.m)+" ± "+num(p.de)+" (n="+p.n+")"})})});
+ flotante(cnv,fechas.slice().sort().map(f=>({X:px(dia(f)),t:fcorta(f),f:[...series.filter(s=>s.d[f]).map(s=>{const p=s.d[f];return [s.color,s.nom,"prom. "+num(p.m)+" ± "+num(p.de)+" · "+p.n+(mon?(p.n==1?" registro":" registros"):(p.n==1?" cama":" camas"))]}),...ev.filter(e=>e.f==f).map(e=>[TC[e.t][2],TC[e.t][0],e.camas+" camas ejecutadas"])]})).filter(c=>c.f.length),Math.max(14,(W-izq-der)/nd*.6));
  /* abre en lo más reciente */ requestAnimationFrame(()=>{let p=cnv.parentElement;while(p&&p!==document.body&&p.scrollWidth<=p.clientWidth+1)p=p.parentElement;if(p&&p!==document.body)p.scrollLeft=p.scrollWidth})}
 /* ---- cronograma interactivo (pestaña Resúmenes WhatsApp) ---- */
 function fisSemana(){const M=new Map,B=new Map;let n=null;
@@ -784,13 +782,23 @@ function agrupar(filas,campo){const g={};filas.forEach(f=>{const w=semanaISO(f.f
 const etiqueta=k=>cv.periodo=="fecha"?fcorta(k):cv.periodo=="semana"?"S"+k.slice(5)+"/"+k.slice(2,4):k;
 const num=v=>v.toLocaleString("es-CO",{maximumFractionDigits:1});
 /* series: [{nom,color,guion,datos:{clave:{m,de,n}}}] */
+/* ventana flotante: al pasar el mouse (o tocar) muestra los datos de esa fecha */
+function flotante(cnv,cols,tol){if(!cols.length)return;
+ let box=$("flot");if(!box){box=el("div");box.id="flot";box.hidden=true;document.body.append(box);
+  document.addEventListener("pointerdown",e=>{if(e.target.tagName!="CANVAS")box.hidden=true},true);addEventListener("scroll",()=>box.hidden=true,true)}
+ const mostrar=e=>{const r=cnv.getBoundingClientRect(),mx=e.clientX-r.left;let q=null,d=tol;cols.forEach(c=>{const h=Math.abs(c.X-mx);if(h<d){d=h;q=c}});
+  if(!q){box.hidden=true;return}
+  box.replaceChildren(el("b",q.t));q.f.forEach(([col,nom,txt])=>{const l=el("div"),s=el("i");s.style.background=col;l.append(s,el("span",nom),el("em",txt));box.append(l)});
+  box.hidden=false;const w=box.offsetWidth,hh=box.offsetHeight;let X=e.clientX+14,Y=e.clientY+14;if(X+w>innerWidth-8)X=e.clientX-w-14;if(Y+hh>innerHeight-8)Y=e.clientY-hh-14;
+  box.style.left=Math.max(8,X)+"px";box.style.top=Math.max(8,Y)+"px"};
+ cnv.onpointermove=mostrar;cnv.onclick=mostrar;cnv.onpointerleave=e=>{if(e.pointerType=="mouse")box.hidden=true};cnv.style.cursor="crosshair"}
 function lineas(cont,series,H){
  const claves=[...new Set(series.flatMap(s=>Object.keys(s.datos)))].sort();
  if(!claves.length){cont.append(Object.assign(el("p","Sin datos para graficar. Registre un conteo o toque «Traer del Sheets»."),{className:"vacio"}));return}
  const cnv=el("canvas");cont.append(cnv);
  const W=Math.max(cont.clientWidth||340,claves.length*46+50),k=window.devicePixelRatio||1;cnv.width=W*k;cnv.height=H*k;cnv.style.width=W+"px";cnv.style.height=H+"px";
  const x=cnv.getContext("2d");x.scale(k,k);x.font="11px Montserrat,system-ui,sans-serif";
- const max=Math.max(1,...series.flatMap(s=>Object.values(s.datos).map(p=>p.m+p.de)));
+ const max=Math.max(1,...series.flatMap(s=>Object.values(s.datos).map(p=>p.m)));
  let paso=Math.pow(10,Math.floor(Math.log10(max/4)));[1,2,5,10].some(f=>{if(max/(paso*f)<=5){paso*=f;return true}});
  const tope=Math.ceil(max/paso)*paso,izq=34,der=10,arr=10,ab=28,px=i=>izq+(W-izq-der)*(i+.5)/claves.length,py=v=>arr+(H-arr-ab)*(1-v/tope),puntos=[];
  x.textAlign="right";x.textBaseline="middle";for(let v=0;v<=tope+1e-9;v+=paso){x.strokeStyle="#e4e4ec";x.beginPath();x.moveTo(izq,py(v));x.lineTo(W-der,py(v));x.stroke();x.fillStyle="#66667a";x.fillText(num(v),izq-5,py(v))}
@@ -798,9 +806,8 @@ function lineas(cont,series,H){
  series.forEach((s,n)=>{const dx=(n-(series.length-1)/2)*Math.min(6,30/series.length);x.strokeStyle=x.fillStyle=s.color;x.lineWidth=2;x.setLineDash(s.guion?[5,4]:[]);x.beginPath();let ini=true;
   claves.forEach((c,i)=>{const p=s.datos[c];if(!p)return;ini?x.moveTo(px(i)+dx,py(p.m)):x.lineTo(px(i)+dx,py(p.m));ini=false});x.stroke();x.setLineDash([]);x.lineWidth=1.3;
   claves.forEach((c,i)=>{const p=s.datos[c];if(!p)return;const X=px(i)+dx;
-   if(p.de){const a=py(p.m+p.de),b=py(Math.max(0,p.m-p.de));x.beginPath();x.moveTo(X,a);x.lineTo(X,b);x.moveTo(X-4,a);x.lineTo(X+4,a);x.moveTo(X-4,b);x.lineTo(X+4,b);x.stroke()}
    x.beginPath();x.arc(X,py(p.m),3.5,0,7);x.fill();puntos.push({X,Y:py(p.m),t:s.nom+" · "+etiqueta(c)+": media "+num(p.m)+" ± "+num(p.de)+" (n="+p.n+")"})})});
- cnv.onclick=e=>{const r=cnv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let q=null,d=30;puntos.forEach(p=>{const h=Math.hypot(p.X-mx,p.Y-my);if(h<d){d=h;q=p}});if(q)toast(q.t)}}
+ flotante(cnv,claves.map((c,i)=>({X:px(i),t:etiqueta(c),f:series.filter(s=>s.datos[c]).map(s=>{const p=s.datos[c];return [s.color,s.nom,"prom. "+num(p.m)+" ± "+num(p.de)+" · "+p.n+(p.n==1?" cama":" camas")]})})).filter(c=>c.f.length),Math.max(12,(W-izq-der)/claves.length/2))}
 function vistaConteo(){
  const wrap=$("wrap"),y0=wrap.scrollTop,r=el("div"),B=listaBloques(),np=C.filas.length;r.id="conteo";wrap.replaceChildren(r);
  const div=(p,cls)=>{const d=el("div");d.className=cls;p.append(d);return d},h=(t,p)=>{const x=el("h3",t);p.append(x);return x};
@@ -852,7 +859,7 @@ function vistaConteo(){
  if(!pcV){const w=el("label");w.className="cp";w.style.width="132px";const s=selB();s.ariaLabel="Bloque";w.append(s);k2.append(w)}
  const l2=div(pcV?k2:c2,"leyenda");[["#eb6834","Trips"],["#2a78d6","Larvas"]].forEach(([c,t])=>{const s=el("span"),i=el("i");i.style.background=c;s.append(i,t);l2.append(s)});
  const g2=div(c2,"graf");
- const nota=el("p",(cv.periodo=="fecha"?"Cada punto es el promedio de las camas de un bloque en el día":"Cada punto es el promedio de todas las camas del bloque en "+(cv.periodo=="semana"?"la semana":"el año"))+" y la barra es ± 1 desviación estándar entre ellas. Con una sola cama no hay barra. Toque un punto para ver el valor.");nota.className="ayudaR";der.append(nota);
+ const nota=el("p",(cv.periodo=="fecha"?"Cada punto es el promedio de las camas de un bloque en el día":"Cada punto es el promedio de todas las camas del bloque en "+(cv.periodo=="semana"?"la semana":"el año"))+". Pase el mouse o toque la gráfica para ver los datos de cada fecha (promedio ± desviación y número de camas).");nota.className="ayudaR";der.append(nota);
  const d2=datos.filter(f=>f.bloque==cv.sel),H=[g1,g2].map(g=>pcV?Math.max(200,g.clientHeight-2):230);
  lineas(g1,con_.filter(b=>!cv.ocultos[b]).map(b=>({nom:"B "+b,...color(b),datos:agrupar(datos.filter(f=>f.bloque==b),cv.medida)})),H[0]);
  lineas(g2,d2.length?[{nom:"Trips",color:"#eb6834",datos:agrupar(d2,"trips")},{nom:"Larvas",color:"#2a78d6",datos:agrupar(d2,"larvas")}]:[],H[1]);
