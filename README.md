@@ -1,0 +1,33 @@
+# Plan de control de trips
+
+Herramienta web para programar y registrar las labores de control de trips (trampeo, deshierbe, creolina, soplado, aspirado y sacudido), registrar conteos y monitoreos y compartir resúmenes por WhatsApp.
+
+Abrir: la página publicada de este repositorio (GitHub Pages).
+
+## Dónde quedan los datos
+
+Esta página **no contiene ningún dato de la finca**. Todo vive en el Google Sheets de la finca:
+
+| Pestaña del Sheets | Qué guarda |
+|---|---|
+| Catálogo | Bloques, camas y variedades (una fila por bloque) |
+| Ajustes | Nombre de la finca (celda B1) |
+| Plan | Programación, labores hechas, camas programadas y ejecutadas, variedades anotadas |
+| Monitoreo | Tablas de monitoreo |
+| Conteo | Conteos de trips y larvas por cama |
+
+Las pestañas se crean solas. Cada equipo guarda una copia mientras no hay señal y la sube cuando vuelve la conexión.
+
+No suba a este repositorio respaldos JSON, el archivo de catálogo ni archivos de Excel con datos. Comparta el enlace `/exec` solo con el equipo de trabajo.
+
+## Conectar el Google Sheets
+
+1. Cree un Google Sheets y abra **Extensiones → Apps Script**.
+2. Pegue el contenido de `Codigo_Sheets.gs` y guarde.
+3. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: *Yo*. Quién tiene acceso: *Cualquier usuario*.
+4. Abra la herramienta, pegue el enlace que termina en `/exec` y toque **Conectar**.
+5. La primera vez el Sheets está vacío: cargue el archivo de catálogo de la finca y la herramienta lo sube al Sheets.
+
+Después de cambiar el código del Sheets hay que publicar una versión nueva: **Implementar → Administrar implementaciones → editar → Versión nueva**.
+
+El Sheets no guarda conteos ni monitoreos repetidos.
