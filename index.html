@@ -666,7 +666,8 @@ function graficaCorr(cont,nom,H){
   ks.forEach(f=>{const p=s.d[f],X=px(dia(f))+dx;if(p.de){const a=py(p.m+p.de),b=py(Math.max(0,p.m-p.de));x.beginPath();x.moveTo(X,a);x.lineTo(X,b);x.moveTo(X-4,a);x.lineTo(X+4,a);x.moveTo(X-4,b);x.lineTo(X+4,b);x.stroke()}
    x.beginPath();x.arc(X,py(p.m),3.5,0,7);x.fill();pts.push({X,Y:py(p.m),t:s.nom+" · "+fcorta(f).slice(0,5)+": media "+num(p.m)+" ± "+num(p.de)+" (n="+p.n+")"})})});
  cnv.onclick=e=>{const r=cnv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let q=null,dd=24;pts.forEach(p=>{const h=Math.hypot(p.X-mx,p.Y-my);if(h<dd){dd=h;q=p}});
-  if(!q){let dl=8;lin.forEach(l=>{const h=Math.abs(l.X-mx);if(h<dl){dl=h;q=l}})}if(q)toast(q.t)}}
+  if(!q){let dl=8;lin.forEach(l=>{const h=Math.abs(l.X-mx);if(h<dl){dl=h;q=l}})}if(q)toast(q.t)};
+ /* abre en lo más reciente */ requestAnimationFrame(()=>{let p=cnv.parentElement;while(p&&p!==document.body&&p.scrollWidth<=p.clientWidth+1)p=p.parentElement;if(p&&p!==document.body)p.scrollLeft=p.scrollWidth})}
 /* ---- cronograma interactivo (pestaña Resúmenes WhatsApp) ---- */
 function fisSemana(){const M=new Map,B=new Map;let n=null;
  tablaDe(1,week).rows.forEach(r=>{const a=r.c[0].v;if(typeof a=="string"&&a.startsWith("Bloque ")){n=a;M.set(n,Array.from({length:21},()=>[0,0]));const cb=r.c.find(c=>/^B\d+$/.test(c.ref));B.set(n,cb?+value(1,cb.ref)||0:0)}if(a==="Total")n=null;if(!n)return;
