@@ -750,18 +750,19 @@ function grafCruce(cont,nom){cont.replaceChildren();if(!nom)return;
  const {cnt,inc}=cruceDatos(),b=normB(nom),N=8,S8=[];
  const EV={};ejecuciones(nom).forEach(e=>{const s=semanaISO(e.f),k=s.a+"-"+s.s;(EV[k]=EV[k]||[0,0,0])[e.t]+=e.camas});
  for(let n=N-1;n>=0;n--){const q=semAnt(year,wk,n),c0=cnt(b,n);S8.push({q,t:c0?c0.t:null,l:c0?c0.l:null,n:c0?c0.n:0,i:inc(b,n),qi:semAnt(year,wk,n+1),e:EV[q.a+"-"+q.s]||[0,0,0]})}
- const cab=el("div");cab.className="cxh";cab.append(el("b",nom),el("small"," · semanas "+S8[0].q.s+" a "+S8[N-1].q.s+(pcV?"":" (abajo, número de semana)")));cont.append(cab);
+ const cab=el("div");cab.className="cxh";cab.append(el("b",nom),el("small"," · semanas "+S8[0].q.s+" a "+S8[N-1].q.s));cont.append(cab);
  if(!S8.some(x=>x.t!=null||x.i!=null||x.e.some(v=>v))){cont.append(vacioR("Este bloque no tiene conteos, monitoreos ni labores en las últimas 8 semanas."));return}
  const ley=el("div");ley.className="cxley";[[CT,"Trips por cama",""],[CL,"Larvas por cama",""],["#878787","Incidencia % (eje derecho)","g"]].forEach(([co,tx,g])=>{const s=el("span"),i=el("i");i.style.borderTopColor=co;if(g)i.className="g";s.append(i,tx);ley.append(s)});cont.append(ley);
  const cnv=el("canvas");cont.append(cnv);const W=Math.max(300,cont.clientWidth||600),H=pcV?280:250,k=window.devicePixelRatio||1;cnv.width=W*k;cnv.height=H*k;cnv.style.width=W+"px";cnv.style.height=H+"px";
  const x=cnv.getContext("2d");x.scale(k,k);x.font="11px Montserrat,system-ui,sans-serif";
- const izq=38,der=40,arr=12,ab=84,max=Math.max(1,...S8.flatMap(s=>[s.t,s.l]).filter(v=>v!=null));
+ const izq=56,der=58,arr=12,ab=84,max=Math.max(1,...S8.flatMap(s=>[s.t,s.l]).filter(v=>v!=null));
  let paso=Math.pow(10,Math.floor(Math.log10(max/4)));[1,2,5,10].some(f=>{if(max/(paso*f)<=5){paso*=f;return true}});const tope=Math.ceil(max/paso)*paso;
  const px=i=>izq+(W-izq-der)*(i+.5)/N,py=v=>arr+(H-arr-ab)*(1-v/tope),pi=v=>arr+(H-arr-ab)*(1-v/100),FR=[1,2,0],fy=i=>H-ab+30+i*17;
  x.textBaseline="middle";x.textAlign="right";
  for(let v=0;v<=tope+1e-9;v+=paso){x.strokeStyle="#e4e4ec";x.lineWidth=1;x.beginPath();x.moveTo(izq,py(v));x.lineTo(W-der,py(v));x.stroke();x.fillStyle="#66667a";x.fillText(num(v),izq-6,py(v))}
  x.textAlign="left";[0,50,100].forEach(v=>{x.fillStyle="#878787";x.fillText(v+"%",W-der+6,pi(v))});
- x.textAlign="center";S8.forEach((s,i)=>{x.fillStyle=i==N-1?"#2b2c3a":"#66667a";x.font=(i==N-1?"600 ":"")+"11px Montserrat,system-ui,sans-serif";x.fillText((W<520?"":"Sem ")+s.q.s,px(i),H-ab+12)});x.font="11px Montserrat,system-ui,sans-serif";
+ x.textAlign="center";S8.forEach((s,i)=>{x.fillStyle=i==N-1?"#2b2c3a":"#66667a";x.font=(i==N-1?"600 ":"")+"11px Montserrat,system-ui,sans-serif";x.fillText(s.q.s,px(i),H-ab+12)});x.font="600 11px Montserrat,system-ui,sans-serif";x.fillStyle="#4a4a66";x.textAlign="right";x.fillText("Semana",izq-6,H-ab+12);
+ {const mid=(arr+H-ab)/2;x.textAlign="center";x.save();x.translate(12,mid);x.rotate(-Math.PI/2);x.fillText("Trips y larvas por cama",0,0);x.restore();x.save();x.translate(W-10,mid);x.rotate(Math.PI/2);x.fillStyle="#6a6a7a";x.fillText("Incidencia (%)",0,0);x.restore()}x.font="11px Montserrat,system-ui,sans-serif";
  FR.forEach((t,j)=>{x.fillStyle=TC[t][2];x.textAlign="right";x.fillText(TC[t][1],izq-6,fy(j));x.strokeStyle="#eceef3";x.beginPath();x.moveTo(izq,fy(j));x.lineTo(W-der,fy(j));x.stroke()});
  S8.forEach((s,i)=>FR.forEach((t,j)=>{const v=s.e[t];if(!v)return;const X=px(i),bw=Math.min(30,(W-izq-der)/N-4);x.fillStyle=TC[t][2];x.beginPath();x.roundRect?x.roundRect(X-bw/2,fy(j)-6,bw,12,3):x.rect(X-bw/2,fy(j)-6,bw,12);x.fill();x.fillStyle="#fff";x.textAlign="center";x.font="600 10px Montserrat,system-ui,sans-serif";x.fillText(v,X,fy(j)+.5);x.font="11px Montserrat,system-ui,sans-serif"}));
  const linea=(campo,color,esc,guion)=>{x.strokeStyle=x.fillStyle=color;x.lineWidth=2.5;x.setLineDash(guion?[5,4]:[]);x.beginPath();let on=false;S8.forEach((s,i)=>{const v=s[campo];if(v==null){on=false;return}on?x.lineTo(px(i),esc(v)):x.moveTo(px(i),esc(v));on=true});x.stroke();x.setLineDash([]);S8.forEach((s,i)=>{const v=s[campo];if(v==null)return;x.beginPath();x.arc(px(i),esc(v),4,0,7);x.fill()})};
