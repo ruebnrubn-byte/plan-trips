@@ -1,6 +1,6 @@
 # Plan de control de trips
 
-Herramienta web para programar y registrar las labores de control de trips (trampeo, deshierbe, creolina, soplado, aspirado y sacudido), registrar conteos y monitoreos y compartir resúmenes por WhatsApp.
+Herramienta web para programar y registrar las labores de control de trips (trampeo, deshierbe, creolina, aplicaciones, soplado, aspirado, sacudido y fogoneo), registrar conteos y monitoreos, ver la incidencia histórica y compartir resúmenes por WhatsApp.
 
 Abrir: la página publicada de este repositorio (GitHub Pages).
 
