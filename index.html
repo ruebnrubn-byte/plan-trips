@@ -1127,6 +1127,8 @@ const semG=i=>semanaISO(isoD(fechaG(i*7)));
 const techo=max=>{let p=Math.pow(10,Math.floor(Math.log10(max/4)));[1,2,5,10].some(f=>{if(max/(p*f)<=4){p*=f;return true}});return [Math.ceil(max/p-1e-9)*p,p]};
 /* separa las etiquetas del final de cada línea para que no se monten */
 function puestas(l){l.sort((a,b)=>a.y-b.y);for(let i=1;i<l.length;i++)if(l[i].y-l[i-1].y<14)l[i].y=l[i-1].y+14;return l}
+/* si sobra muy poco, la gráfica se ajusta al ancho; si sobra mucho, se desliza y abre en lo más reciente */
+function encaja(c){const d=c.scrollWidth-c.clientWidth,v=c.querySelector("svg");if(v&&d>0&&d<60){v.style.width="100%";v.style.height="auto"}else c.scrollLeft=c.scrollWidth}
 function selBloque(B,incB){const prev=$("cal");if(prev)prev.remove();const bg=el("div");bg.id="cal";const box=el("div");box.className="selB";bg.append(box);bg.onclick=e=>{if(e.target===bg){bg.remove();vistaIncidencia()}};
  const q=el("input");q.type="search";q.placeholder="Buscar bloque…";q.ariaLabel="Buscar bloque";const lista=el("div");lista.className="lb";
  const nota=el("p",B.length+" bloques, de mayor a menor incidencia. Toque el nombre para verlo; marque casillas para comparar hasta 3.");nota.className="ihn";
@@ -1182,7 +1184,7 @@ function vistaIncidencia(){
    if(nom)for(let i=0;i<ND;i++){const w=w0+Math.floor(i/7);if(w<MINW||w>MAXW)continue;const v=vE((IX[w]=IX[w]||indiceF(w))(nom,k,i%7));if(v>0){const t=EST[k]+" · "+diaMes(g0+i)+": "+v+" camas",an=Math.min(28,Math.max(17,(W-izq-der)/ND-1));
      s+=`<rect x="${X(i)-an/2}" y="${y-10}" width="${an}" height="20" rx="10" fill="${TC[k][2]}" data-t="${esc(t)}"><title>${esc(t)}</title></rect><text x="${X(i)}" y="${y+4}" text-anchor="middle" class="pz">${v}</text>`}}});
   gr.innerHTML=`<svg width="${W}" height="${alto+8}" viewBox="0 0 ${W} ${alto+8}" class="svgI" role="img" aria-label="Conteo por día del bloque ${esc(ih.b)}">${s}</svg>`;
-  gr.onclick=e=>{const t=e.target.closest("[data-t]");if(t)toast(t.dataset.t)};requestAnimationFrame(()=>gr.scrollLeft=gr.scrollWidth)}
+  gr.onclick=e=>{const t=e.target.closest("[data-t]");if(t)toast(t.dataset.t)};requestAnimationFrame(()=>encaja(gr))}
  if(!pcV){const l=el("div");l.className="leyE";EST.forEach((n,k)=>lg(l,TC[k][2],n));c1.append(l)}
  if(varios)c1.append(Object.assign(el("small","Las estrategias y la incidencia corresponden al bloque "+ih.b+"."),{className:"ihn"}));
  /* 2. incidencia por semana: variedades y total del bloque */
@@ -1208,7 +1210,7 @@ function vistaIncidencia(){
    const u=k[k.length-1];fin_.push({x:X(u)+10,y:Y(q.m[u])+4,t:pcV?(q.nom.length>11?q.nom.slice(0,10)+"…":q.nom)+" "+val(q.m[u]):val(q.m[u])})});
   puestas(fin_).forEach(f=>s+=`<text x="${f.x}" y="${f.y}" class="fin">${esc(f.t)}</text>`);
   g.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="svgI" role="img" aria-label="Incidencia por semana del bloque ${esc(ih.b)}">${s}</svg>`;
-  g.onclick=e=>{const t=e.target.closest("[data-t]");if(t)toast(t.dataset.t)};requestAnimationFrame(()=>g.scrollLeft=g.scrollWidth);
+  g.onclick=e=>{const t=e.target.closest("[data-t]");if(t)toast(t.dataset.t)};requestAnimationFrame(()=>encaja(g));
   const det=el("details"),w=el("div"),t=el("table"),q=t.insertRow();det.append(el("summary","Ver los datos por semana"));det.open=ih.datos;det.ontoggle=()=>ih.datos=det.open;w.className="ihw";q.append(el("th","Semana"));[...ser,total].forEach(x=>q.append(el("th",x.nom)));
   ks.slice().reverse().forEach(k=>{const tr=t.insertRow();tr.insertCell().textContent="S"+semG(k).s;[...ser,total].forEach(x=>{tr.insertCell().textContent=x.m[k]===undefined?"—":val(x.m[k])})});w.append(t);det.append(w);c2.append(det)}
  /* 3. tablas de la semana elegida */
