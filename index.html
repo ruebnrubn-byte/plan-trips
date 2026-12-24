@@ -105,13 +105,16 @@ td input{color:var(--fg)}.pc tbody td{font-size:12.5px}.pc .cd.f4>.cp{margin:0}.
 .tfis tbody .fb{vertical-align:top;padding-top:10px}.tfis .fb b{display:block;font-size:17px}.tfis .fb small{display:block;font-size:10.5px;font-weight:500;color:#5c5c72}
 .tfis .fe{text-align:left;padding-left:6px;border-left:6px solid;font-size:12.5px}.mv .tfis .fe{font-size:11.5px;padding-left:4px}
 .tfis tr.nb1>th,.tfis tr.nb1>td{border-top:2px solid var(--os)}
-.tfis tr.e1>td{height:32px}.tfis tr.e2>td{height:26px}
+.tfis tr.e1>td{height:42px}
 .tfis td.fes{background:#eef0f2}
+.tfis td.te{cursor:pointer}.tfis td.cv input{height:25px;min-height:0;display:block}.tfis .ab{display:none;font-size:9.5px;font-weight:700;line-height:13px;white-space:nowrap;overflow:hidden}.tfis td.cv .ab{display:block}
 .tfis td input{width:100%;height:100%;min-height:30px;border:0;background:transparent;color:inherit;text-align:center;font:inherit;padding:0;border-radius:0}
 .tfis td.tp input{color:#4a4a66}.tfis td.te input{font-weight:700;font-size:14px}.mv .tfis td input{font-size:16px}
 .tfis td input:focus{outline:3px solid var(--ac);outline-offset:-3px;background:#fff;color:var(--fg)}
-.tfis td.tv button{width:100%;height:26px;border:0;background:transparent;font-size:10.5px;color:#a0a0b4;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tfis td.tv button.hay{color:var(--fg);font-weight:600}
+#cal.vpop>div{width:min(420px,100vw)}#cal.vpop h3{margin:2px 0 8px}#cal.vpop .camas{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px}#cal.vpop .camas input{width:96px;margin:0;text-align:center;font-size:22px;font-weight:700;border:2px solid var(--os)}
+#cal.vpop .prg{margin:4px 0;color:#4a4a66}#cal.vpop label.opc{border-bottom:1px solid #eee}#cal.vpop .acc{display:flex;gap:8px;position:sticky;bottom:-14px;background:#fff;padding:8px 0 14px;margin-bottom:-14px}#cal.vpop .acc button{flex:1;background:#2e8b57}#cal.vpop .acc button.sec{flex:none;background:#e9e7f2;color:var(--os)}
+.mv #cal.vpop{align-items:flex-end}.mv #cal.vpop>div{width:100vw;border-radius:16px 16px 0 0;max-height:78vh}
+.pc #cal.vpop{background:transparent;display:block}.pc #cal.vpop>div{position:fixed;width:270px;max-height:calc(100vh - 16px);border:2px solid var(--os);box-shadow:0 10px 28px #0005}.pc #cal.vpop label.opc{padding:5px 2px}
 @media print{.tfis{zoom:.8}.tfis th{position:static!important}}
 /* ventanas */
 #cal{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:20}
@@ -1527,7 +1530,9 @@ const vP=c=>+value(c.h,c.P,c.w)||0,vE=c=>+S[c.kE]||0,camasF=c=>+value(c.h,"B"+c.
 function irSem(i,dia){i=Math.max(MINW,Math.min(MAXW,i));const th=monday(2026,52);th.setDate(th.getDate()+i*7+3);
  year=th.getFullYear();wk=1+Math.floor(Math.round((th-new Date(year,0,1))/864e5)/7);week=i;if(dia!==undefined){TB.g=dia;TB.sem=i}render()}
 const hoyG=()=>{const a=monday(2026,52),h=new Date();return Math.round((new Date(h.getFullYear(),h.getMonth(),h.getDate())-a)/864e5)};
-function pintaCelda(x){const c=x.c,i=x.i;if(x.s==null){const t=S[c.kV]||"+ variedad";if(i.textContent!=t){i.textContent=t;i.title=S[c.kV]||"Elegir variedad"}i.classList.toggle("hay",!!S[c.kV]);return}
+/* variedad abreviada dentro de la casilla de Ejec. */
+const cortaV=t=>{const l=(t||"").split(", ").filter(Boolean);if(!l.length)return "";const p=l[0].split(/\s+/),a=p.length>1?p[0].slice(0,3)+" "+p[1].slice(0,2):l[0].slice(0,5);return a+(l.length>1?" +"+(l.length-1):"")};
+function pintaCelda(x){const c=x.c,i=x.i;if(x.s){x.vs.textContent=cortaV(S[c.kV]);x.td.classList.toggle("cv",!!S[c.kV]);x.td.title=S[c.kV]||""}
  const v=x.s?vE(c):vP(c);i.value=v>0||(x.s&&c.kE in S&&S[c.kE]!=="")?v:"";
  x.td.style.background=x.s&&v>0?TCL[x.k][0]:"";x.td.style.color=x.s&&v>0?TCL[x.k][1]:""}
 function totalesF(){tbD.forEach(d=>{let p=0,e=0;d.cel.forEach(x=>{if(x.s===0)p+=vP(x.c);else if(x.s===1)e+=vE(x.c)});const t=p||e?"Prog "+p.toLocaleString("es-CO")+" · Ejec "+e.toLocaleString("es-CO"):"—";if(d.el.textContent!=t)d.el.textContent=t})}
@@ -1542,26 +1547,36 @@ function teclaF(e,x){const n=bloquesF().length*4;let g=x.g,r=x.r,s=x.s;const k=e
  else if(k=="PageUp")g-=7;else if(k=="PageDown")g+=7;
  else if(k=="Home"){g=hoyG();e.preventDefault();return saltaF(g,r,s)}
  else if(k==" "){e.preventDefault();return llenaF(x)}
- else if(k=="v"||k=="V"){e.preventDefault();return variedadF(x.v)}
+ else if(k=="v"||k=="V"){e.preventDefault();return variedadF(x)}
  else if(k=="Delete"){e.preventDefault();marca();ponF(x,"");save();pintaCelda(x);return totalesF()}
  else return;
  e.preventDefault();saltaF(g,r,s)}
 /* va a una fecha; si no está dibujada, corre la tabla */
 function saltaF(g,r,s){g=Math.max(MINW*7,Math.min(MAXW*7+6,g));if(tbC.some(x=>x.g===g))return enfoca(g,r,s);
  const w=Math.floor(g/7);TB.foco={g,r,s};irSem(w,g)}
-function variedadF(x){const c=x.c,bg=el("div");bg.id="cal";const box=el("div");bg.append(box);box.append(el("h3",EST[x.k]+" · "+x.bloque+" · "+diaTxt(x.g-x.w*7,x.w)));
+/* ventana al tocar Ejecutado: camas y variedades. En computador sale junto a la casilla; en celular, desde abajo */
+function variedadF(x){const c=x.c,prev=$("cal");if(prev)prev.remove();const bg=el("div");bg.id="cal";bg.className="vpop";const box=el("div");bg.append(box);
+ box.append(el("h3","Bloque "+x.bloque.replace("Bloque ","")+" · "+EST[x.k]+" · "+diaTxt(x.g-x.w*7,x.w)));
+ const num=el("input");num.type="text";num.inputMode="numeric";num.autocomplete="off";num.ariaLabel="Camas ejecutadas";const ini=c.kE in S?S[c.kE]:(vP(c)||"");num.value=ini===0?"0":ini;
+ num.oninput=()=>num.value=num.value.replace(/\D/g,"");const fc=el("label","Camas ejecutadas");fc.className="camas";fc.append(num);box.append(fc);
+ if(vP(c)>0)box.append(Object.assign(el("p","Programado: "+vP(c)),{className:"prg"}));
  const now=(S[c.kV]||"").split(", ").filter(Boolean),checks=[];
  const opc=(t,v,on)=>{const l=el("label"),i=el("input");l.className="opc";i.type="checkbox";i.value=v;i.checked=on;l.append(i," "+t);box.append(l);return i};
  for(const v of c.opts)checks.push(opc(v,v,now.includes(v)));
  const o=el("input");o.type="text";o.placeholder="Otra (separe con comas)";o.value=now.filter(v=>!c.opts.includes(v)).join(", ");box.append(o);
- const rp=opc("Repetir en los días programados de esta semana","rep",false);
- const volver=()=>{bg.remove();if(pcV){const y=tbC.find(y=>y.s===0&&y.g===x.g&&y.r===x.r);if(y)y.i.focus({preventScroll:true})}};
+ const rp=opc("Repetir la variedad en los días programados de la semana","rep",false);
+ const volver=()=>{bg.remove();if(pcV){const y=tbC.find(y=>y.s===1&&y.g===x.g&&y.r===x.r);if(y)y.i.focus({preventScroll:true})}};
  const ok=el("button","Listo");ok.onclick=()=>{const l=[...checks.filter(i=>i.checked).map(i=>i.value),...o.value.split(",").map(s=>s.trim()).filter(Boolean)].join(", ");
-  marca();const dest=[x];if(rp.checked)tbC.filter(y=>y.s===0&&y.r===x.r&&y.w===x.w&&y.g!==x.g&&vP(y.c)>0).forEach(y=>dest.push(y.v));
-  dest.forEach(y=>{if(l)S[y.c.kV]=l;else delete S[y.c.kV]});save();refresh();volver()};
- const no=el("button","Cancelar");no.onclick=volver;box.append(ok," ",no);
- bg.onkeydown=e=>{if(e.key=="Escape")volver();else if(e.key=="Enter"&&e.target.tagName!="BUTTON"){e.preventDefault();ok.onclick()}};
- document.body.append(bg);(checks[0]||o).focus()}
+  marca();if(num.value!==String(ini))ponF(x,num.value===""?"":+num.value);else if(num.value!==""&&!(c.kE in S))ponF(x,+num.value);
+  if(l)S[c.kV]=l;else delete S[c.kV];
+  if(rp.checked)tbC.filter(y=>y.s===1&&y.r===x.r&&y.w===x.w&&y.g!==x.g&&vP(y.c)>0).forEach(y=>{if(l)S[y.c.kV]=l;else delete S[y.c.kV]});save();refresh();volver()};
+ const no=el("button","Cancelar");no.className="sec";no.onclick=volver;const f=el("div");f.className="acc";f.append(ok,no);box.append(f);
+ bg.onclick=e=>{if(e.target===bg)volver()};
+ bg.onkeydown=e=>{if(e.key=="Escape"){e.preventDefault();volver()}else if(e.key=="Enter"&&e.target.tagName!="BUTTON"){e.preventDefault();ok.onclick()}
+  else if(e.key=="ArrowUp"||e.key=="ArrowDown"){e.preventDefault();const l=[...box.querySelectorAll("input,button")],j=l.indexOf(document.activeElement)+(e.key=="ArrowUp"?-1:1);if(l[j])l[j].focus()}};
+ document.body.append(bg);
+ if(pcV){const r=x.td.getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight;
+  box.style.left=Math.max(8,r.right+6+bw<=innerWidth-8?r.right+6:r.left-bw-6)+"px";box.style.top=Math.max(8,Math.min(r.top,innerHeight-bh-8))+"px";num.focus();num.select()}}
 function copiarF(){marca();const src=week-1,a=indiceF(src),b=indiceF(week);
  bloquesF().forEach(n=>[0,1,2,3].forEach(k=>{for(let d=0;d<7;d++){const o=a(n,k,d),c=b(n,k,d),v=vP(o);if(v>0)S[c.kP]=v;else if(vP(c)>0)S[c.kP]=""}}));save();refresh();toast("Programación copiada de la semana anterior",true)}
 function borrarF(){const bg=el("div");bg.id="cal";const box=el("div");bg.append(box);box.append(el("h3","Borrar la semana "+wk),el("p","Se borra en las cuatro estrategias; las demás semanas no se tocan."));
@@ -1579,9 +1594,9 @@ function vistaTablero(){
  if(week>MINW)boton(fila_,"Copiar semana anterior","",copiarF,"bt");
  boton(fila_,"Borrar semana","er",borrarF,"bt");
  boton(fila_,"Deshacer","un",deshacer,"bt");
- if(pcV)bar.append(Object.assign(el("p","← → moverse · Ctrl + ← → un día · Re Pág / Av Pág una semana · Inicio va a hoy · Enter baja · Espacio llena la casilla · V variedad · Supr borra"),{className:"tayu"}));
- const sems=imprime?[week]:[week-1,week,week+1,week+2].filter(w=>w>=MINW&&w<=MAXW);
- const an=pcV?{b:96,e:92,d:66}:{b:46,e:74,d:47};
+ if(pcV)bar.append(Object.assign(el("p","← → moverse · Ctrl + ← → un día · Re Pág / Av Pág una semana · Inicio va a hoy · Enter baja · Espacio llena la casilla · clic en Ejec. o V: camas y variedad · Supr borra"),{className:"tayu"}));
+ const sems=[week];
+ const an=pcV?{b:96,e:92,d:Math.max(58,Math.floor((wrap.clientWidth-96-92-2)/14))}:{b:46,e:74,d:47};
  const tb=el("table");tb.className="tfis";tb.style.width=an.b+an.e+sems.length*14*an.d+"px";
  const cg=el("colgroup");[an.b,an.e].concat(Array(sems.length*14).fill(an.d)).forEach(w=>{const c=el("col");c.style.width=w+"px";cg.append(c)});tb.append(cg);
  const th=tb.createTHead(),h1=th.insertRow(),h2=th.insertRow();
@@ -1594,20 +1609,18 @@ function vistaTablero(){
    const su=el("small");h.append(su);h.dataset.g=g;
    thx(h2,"Prog.","d");thx(h2,"Ejec.","");const dd={g,w,d,el:su,cel:[],fes};dias.push(dd);tbD.push(dd)}});
  const body=tb.createTBody(),ix=new Map(sems.map(w=>[w,indiceF(w)]));
- bloquesF().forEach((nom,bi)=>{[0,1,2,3].forEach(k=>{const r=bi*4+k,f1=body.insertRow(),f2=body.insertRow();f1.className=k?"e1":"e1 nb1";f2.className="e2";
-   if(!k){const c=thx(f1,"","fb",8);c.append(el("b",nom.replace("Bloque ","")));c.append(el("small",camasF(ix.get(week)(nom,0,0))+" camas"));incChip(c,nom,!pcV)}
-   const e=thx(f1,EST[k],"fe",2);e.style.left=an.b+"px";e.style.borderLeftColor=TC[k][2];
+ bloquesF().forEach((nom,bi)=>{[0,1,2,3].forEach(k=>{const r=bi*4+k,f1=body.insertRow();f1.className=k?"e1":"e1 nb1";
+   if(!k){const c=thx(f1,"","fb",4);c.append(el("b",nom.replace("Bloque ","")));c.append(el("small",camasF(ix.get(week)(nom,0,0))+" camas"));incChip(c,nom,!pcV)}
+   const e=thx(f1,EST[k],"fe");e.style.left=an.b+"px";e.style.borderLeftColor=TC[k][2];
    dias.forEach(dd=>{const c=ix.get(dd.w)(nom,k,dd.d),base={c,k,r,g:dd.g,w:dd.w,bloque:nom};
-    const tv=f2.insertCell();tv.colSpan=2;tv.className="tv d"+(dd.fes?" fes":"");const bv=el("button");bv.type="button";tv.append(bv);
-    const v={...base,td:tv,i:bv};bv.onclick=()=>variedadF(v);
     [0,1].forEach(s=>{const td=f1.insertCell();td.className=(s?"te":"tp d")+(dd.fes?" fes":"");const i=el("input");i.type="text";i.inputMode="numeric";i.enterKeyHint="next";i.autocomplete="off";
-     i.ariaLabel=(s?"Ejecutado":"Programado")+" · "+EST[k]+" · "+nom+" · "+diaTxt(dd.d,dd.w);td.append(i);const x={...base,s,td,i,v};
+     i.ariaLabel=(s?"Ejecutado":"Programado")+" · "+EST[k]+" · "+nom+" · "+diaTxt(dd.d,dd.w);td.append(i);const x={...base,s,td,i};
+     if(s){x.vs=el("span");x.vs.className="ab";td.append(x.vs);if(!pcV)i.readOnly=true;td.onclick=()=>variedadF(x)}
      i.onfocus=()=>{marca();setTimeout(()=>{if(document.activeElement===i){i.select();libre(x)}},0)};
-     i.onclick=()=>{if(i.value==="")llenaF(x,true);else i.select()};
+     if(!s)i.onclick=()=>{if(i.value==="")llenaF(x,true);else i.select()};
      i.oninput=()=>{const t=i.value.replace(/\D/g,"");if(t!==i.value)i.value=t;ponF(x,t===""?"":+t);save();x.td.style.background=s&&+t>0?TCL[k][0]:"";x.td.style.color=s&&+t>0?TCL[k][1]:"";totalesF()};
      i.onkeydown=ev=>teclaF(ev,x);i.onblur=()=>pintaCelda(x);
-     tbC.push(x);dd.cel.push(x)});
-    tbC.push(v);dd.cel.push(v)})})});
+     tbC.push(x);dd.cel.push(x)})})})});
  wrap.append(tb);tbT=tb;pintaTab();
  const h=th.rows[0].offsetHeight;[...h2.cells].forEach(c=>c.style.top=h+"px");
  /* la casilla enfocada no debe quedar tapada por las columnas y títulos fijos */
@@ -1620,11 +1633,7 @@ function vistaTablero(){
  if(!mismo&&!pcV&&hg>=week*7&&hg<week*7+7)g=Math.max(week*7,hg-1);
  wrap.scrollLeft=izqDe(g);wrap.scrollTop=TB.y;TB.g=g0+wrap.scrollLeft/ancho;TB.sem=week;
  if(foco&&mismo&&(pcV||enF))enfoca(foco.g,foco.r,foco.s,true);
- let t;wrap.onscroll=()=>{TB.g=g0+wrap.scrollLeft/ancho;TB.y=wrap.scrollTop;clearTimeout(t);
-  t=setTimeout(()=>{if(!tb.isConnected)return;let w=Math.floor((TB.g+.5)/7);const e=document.activeElement,enf=e&&tb.contains(e);
-   if(enf){const q=e.getBoundingClientRect(),m=wrap.getBoundingClientRect(),visible=q.right>m.left+an.b+an.e&&q.left<m.right;
-    if(!pcV&&visible)return;const x=tbC.find(x=>x.i===e);if(visible&&x)w=x.w;else e.blur()}
-   if(w===week||w<MINW||w>MAXW)return;irSem(w,TB.g)},pcV?250:450)}
+ wrap.onscroll=()=>{TB.g=g0+wrap.scrollLeft/ancho;TB.y=wrap.scrollTop};
 }
 /* ---- barra de herramientas ---- */
 /* programar la semana: un bloque por fila y una casilla por labor */

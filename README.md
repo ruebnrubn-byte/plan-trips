@@ -2,7 +2,7 @@
 
 Herramienta web para programar y registrar las labores de control de trips (trampeo, deshierbe, creolina, aplicaciones, soplado, aspirado, sacudido y fogoneo), registrar conteos y monitoreos, ver la incidencia histórica y compartir resúmenes por WhatsApp.
 
-Sacudido, soplado, aspirado y fogoneo se digitan en una sola pestaña, **Estrategias físicas**: una tabla por fechas con programado, ejecutado y variedad. En computador se maneja con el teclado (flechas, Ctrl + flechas, Re Pág / Av Pág, Inicio, Enter, Espacio, V y Supr).
+Sacudido, soplado, aspirado y fogoneo se digitan en una sola pestaña, **Estrategias físicas**: una tabla de la semana seleccionada con programado y ejecutado. Al tocar Ejecutado se abre una ventana para las camas y la variedad. En computador se maneja con el teclado (flechas, Ctrl + flechas, Re Pág / Av Pág, Inicio, Enter, Espacio, V y Supr).
 
 Abrir: la página publicada de este repositorio (GitHub Pages).
 
