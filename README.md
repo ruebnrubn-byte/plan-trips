@@ -4,6 +4,10 @@ Herramienta web para programar y registrar las labores de control de trips (tram
 
 Sacudido, soplado, aspirado y fogoneo se digitan en una sola pestaña, **Estrategias físicas**: una tabla de la semana seleccionada con programado y ejecutado. Al tocar Ejecutado se abre una ventana para las camas y la variedad. En computador se maneja con el teclado (flechas, Ctrl + flechas, Re Pág / Av Pág, Inicio, Enter, Espacio, V y Supr).
 
+En las tablas de labores, aplicaciones y estrategias, al tocar el título **Bloque** se ordena por número o por incidencia, y **Solo con programación** deja los bloques que tienen algo programado en la semana.
+
+**Conteo e incidencia** muestra un bloque a la vez (y permite comparar hasta 3): conteo por día con las estrategias ejecutadas, incidencia por semana por variedad y las tablas de la semana elegida.
+
 Abrir: la página publicada de este repositorio (GitHub Pages).
 
 ## Dónde quedan los datos
