@@ -131,6 +131,16 @@ body.fis #lado button.on{background:var(--labs);color:var(--labt)}body.fis #tabs
 td[data-b] .inc,.nb .inc,#crono td .inc,.exl td .inc,#prog th .inc{display:block;width:max-content;margin-top:3px}.exc .inc{font-size:12px}
 .crinc{margin:-4px 0 10px;font-size:12.5px;color:var(--os)}.crinc .inc{font-size:12px}.crinc .sube{color:#c0392b}.crinc .baja{color:#1e8a4c}
 .incSel{display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:#dcdcf0;padding:0 4px}#lado .incSel .sg{margin:0;display:flex;background:#4e4d80;border-radius:8px;padding:2px;gap:2px}#lado .incSel .sg button{flex:1;justify-content:center;height:30px;font-size:11.5px;padding:0 4px;color:#dcdcf0;background:none}#lado .incSel .sg button.on{background:#fff!important;color:var(--os)!important}
+#cruce .cxl{max-height:460px;overflow:auto;border:1px solid #dcdde8;border-radius:8px;margin-top:6px}
+#cruce table{border-collapse:collapse;width:100%;font-size:12px;margin:0}
+#cruce th{position:sticky;top:0;z-index:1;background:var(--ac);color:#fff;padding:7px 6px;font-weight:600;font-size:11.5px;text-align:left;cursor:pointer;white-space:nowrap;border:0}
+#cruce td{border:0;border-bottom:1px solid #ececf3;padding:6px;vertical-align:middle;white-space:nowrap;text-align:left}
+#cruce td:first-child{font-weight:700;font-size:12.5px}#cruce td b{font-size:12.5px}#cruce td>small:not(.fx){display:block;font-size:10px;color:#6a6a80}
+#cruce tr{cursor:pointer}#cruce tr:hover td{background:#f6f6fb}#cruce tr.on td{background:#eeeef9}#cruce tr.on td:first-child{box-shadow:inset 3px 0 0 var(--ac)}
+#cruce .fx{font-size:11px;font-weight:600;margin-left:2px}#cruce .sube{color:#c0392b}#cruce .baja{color:#1e8a4c}#cruce .nd{color:#a0a0b4}
+#cruce td.lb{white-space:normal;min-width:150px}.mv #cruce td.lb{min-width:96px}.mv #cruce th,.mv #cruce td{padding:6px 4px}.mv #cruce .fx{display:block;margin:2px 0 0}.mv #cruce th{white-space:normal;line-height:1.2;vertical-align:bottom}#cruce .pl{display:inline-block;padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:600;margin:1px 3px 1px 0}#cruce .pl.n{background:#ececf3;color:#4a4a66}
+#cruce .cxg{margin-top:14px}#cruce .cxh b{font-size:14px}#cruce .cxh small{color:#6a6a80;font-size:12px}
+#cruce .cxley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:#4a4a66;margin:6px 0}#cruce .cxley span{display:flex;align-items:center;gap:5px}#cruce .cxley i{width:18px;border-top:3px solid}#cruce .cxley i.g{border-top-style:dashed}
 .crtc{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;color:var(--os);font-size:14px}.crtc .sg{flex:0 0 auto;width:auto;min-width:250px;margin:0}
 .crtot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 4px}.mv .crtot{grid-template-columns:1fr}
 .crtot>div{border:1px solid #dcdde8;border-top:4px solid;border-radius:10px;padding:8px 10px;background:#fff}
@@ -694,14 +704,69 @@ function vistaResumen(){
  segmento(r,vistas,modoR,cambiaV);
  {const av=avance();r.append(Object.assign(el("p",modoR=="dia"?"Un día: muestra solo lo programado y hecho el día que elija abajo.":av!==null?"Semana: suma lo programado y hecho de lunes a hoy ("+DLARGO[((av%7)+7)%7]+").":"Semana: suma lo programado y hecho de lunes a domingo."),{className:"ayudaR"}))}
  if(modoR=="dia"){const f=el("div");f.className="dy";["Lu","Ma","Mi","Ju","Vi","Sá","Do"].forEach((n,i)=>{const a=monday(year,wk);a.setDate(a.getDate()+i);const b=el("button",n);b.append(el("b",a.getDate()));if(i==diaR)b.className="on";b.onclick=()=>{diaR=i;render()};f.append(b)});r.append(f)}
- if(parteR=="res"){const dib=explorar(r,d);wrap.append(r);dib();return}
- cronoInteractivo(r);
+ if(parteR=="res"){const dib=explorar(r,d);cruce(r,d);wrap.append(r);dib();return}
+ cronoInteractivo(r);cruce(r,d);
  const suf=(modoR=="dia"?"dia"+(diaR+1)+"_":"")+"sem"+wk;
  [["Labores de trips","labores",[imagen(0,0,d),imagen(0,1,d)]],["Controles físicos","fisicos",[imagen(1,0,d),imagen(1,1,d)]]].forEach(([tit,n,urls])=>{
   const nombre=i=>`${FN}_${n}_${suf}${urls.length>1?"_"+(i+1):""}.png`;
   const h=el("div");h.className="tituloR";h.append(el("b",tit));boton(h,urls.length>1?"Compartir las 2":"Compartir imagen","comp",()=>enviar(urls.map((u,i)=>aArchivo(u,nombre(i)))),"bt pr");const c=el("div");c.className="cd";c.append(h);r.append(c);
   const f=el("div");f.className="imgs";urls.forEach((u,i)=>{const im=el("img");im.src=u;im.alt=tit;im.title="Toque para compartir esta imagen";im.onclick=()=>enviar([aArchivo(u,nombre(i))]);f.append(im)});c.append(f)});
  wrap.append(r)}
+/* ---- cruce de estrategias: conteo de individuos, incidencia y labores por bloque ---- */
+let rbX=null;const crS={k:"b",d:1};
+function cruceDatos(){const CW=new Map;todas().forEach(f=>{const s=semanaISO(f.fecha),k=s.a+"-"+s.s+"|"+f.bloque;let o=CW.get(k);if(!o)CW.set(k,o={t:0,l:0,n:0});o.t+=f.trips;o.l+=f.larvas;o.n++});
+ const cnt=(b,n)=>{const q=semAnt(year,wk,n),o=CW.get(q.a+"-"+q.s+"|"+b);return o?{t:o.t/o.n,l:o.l/o.n,n:o.n}:null};
+ const inc=(b,n)=>{const q=semAnt(year,wk,n+1);return incDe(q.a,q.s).get(b)??null};return {cnt,inc}}
+const flechaX=(v,a,pts,txt)=>{if(v==null||a==null)return null;const d=v-a,ig=Math.abs(d)<(pts?0.5:0.05),s=el("small",ig?" =":(d>0?" ▲ ":" ▼ ")+num(Math.abs(d)));s.className="fx "+(ig?"":d>0?"sube":"baja");s.title=ig?"Igual que "+txt:(d>0?"Subió ":"Bajó ")+num(Math.abs(d))+(pts?" puntos":"")+" frente a "+txt;return s};
+function cruce(r,d){
+ const c=el("div");c.className="cd";c.id="cruce";r.append(c);
+ const {cnt,inc}=cruceDatos(),q1=semAnt(year,wk,1),q2=semAnt(year,wk,2);
+ const filas=d.filas.map(([nom,B])=>{const b=normB(nom),c0=cnt(b,0),c1=cnt(b,1),i0=inc(b,0),i1=inc(b,1),lab=B.h;return {nom,b,c0,c1,i0,i1,lab,hay:!!c0||i0!=null||lab.some(x=>x>0)}});
+ const con=filas.filter(x=>x.hay);
+ if(!rbX||!con.some(x=>x.nom==rbX))rbX=(con.find(x=>x.nom==rb)||con[0]||{}).nom||null;
+ const h=el("div");h.className="tituloR";h.append(el("b","Cruce de estrategias · semana "+wk));c.append(h);
+ c.append(Object.assign(el("p","Conteo de individuos de la semana "+wk+", incidencia del monitoreo de la semana "+q1.s+" ("+INCN[incCampo].toLowerCase()+") y labores hechas en la semana. Flecha roja: subió frente a la semana anterior. Verde: bajó. Toque un encabezado para ordenar y un bloque para ver su gráfica."),{className:"ayudaR"}));
+ if(!con.length){c.append(vacioR("No hay conteos, monitoreos ni labores para esta semana."));return}
+ const w=el("div");w.className="cxl";c.append(w);const t=el("table");w.append(t);
+ const val={b:x=>x.nom,t:x=>x.c0?x.c0.t:-1,l:x=>x.c0?x.c0.l:-1,i:x=>x.i0??-1,x:x=>x.lab[3]+x.lab[4]+x.lab[5]};
+ const gr=el("div");gr.className="cxg";
+ const pinta=()=>{t.replaceChildren();const hr=t.insertRow();
+  (pcV?[["Bloque","b"],["Trips por cama","t"],["Larvas por cama","l"],["Incidencia sem "+q1.s,"i"],["Labores hechas","x"]]:[["Bloque","b"],["Trips por cama","t"],["Larvas por cama","l"],["Incid. sem "+q1.s,"i"],["Labores","x"]]).forEach(([tx,k])=>{const th=el("th",tx+(crS.k==k?(crS.d>0?" ↑":" ↓"):""));th.tabIndex=0;th.title="Ordenar";
+   const o=()=>{crS.d=crS.k==k?-crS.d:(k=="b"?1:-1);crS.k=k;pinta()};th.onclick=o;th.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();o()}};hr.append(th)});
+  const f=val[crS.k],lst=con.slice().sort((a,b)=>{const A=f(a),B=f(b);return (typeof A=="string"?A.localeCompare(B,"es",{numeric:true}):A-B)*crS.d});
+  lst.forEach(x=>{const tr=t.insertRow();tr.tabIndex=0;if(x.nom==rbX)tr.className="on";
+   const ir_=()=>{rbX=x.nom;pinta();grafCruce(gr,x.nom);if(!pcV)gr.scrollIntoView({block:"nearest",behavior:"smooth"})};tr.onclick=ir_;tr.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();ir_()}};
+   tr.insertCell().textContent=x.nom.replace("Bloque ","B ");
+   ["t","l"].forEach(k=>{const td=tr.insertCell();if(!x.c0){td.textContent="—";td.className="nd";return}td.append(el("b",num(x.c0[k])));const a=flechaX(x.c0[k],x.c1?x.c1[k]:null,false,"la semana "+q1.s);if(a)td.append(a);if(k=="t")td.append(el("small",x.c0.n+(x.c0.n==1?" cama":" camas")))});
+   {const td=tr.insertCell();if(x.i0==null){td.textContent="—";td.className="nd"}else{const s=el("i",num(x.i0)+" %");s.className="inc "+tonoInc(x.i0);td.append(s);const a=flechaX(x.i0,x.i1,true,"la semana "+q2.s);if(a)td.append(a)}}
+   {const td=tr.insertCell();td.className="lb";[[0,5],[1,3],[2,4]].forEach(([k,i])=>{if(x.lab[i]>0){const p=el("span",TC[k][pcV?0:1]+" "+x.lab[i].toLocaleString("es-CO"));p.className="pl";p.style.background=TCL[k][0];p.style.color=TCL[k][1];p.title=x.lab[i]+" camas ejecutadas de "+TC[k][0].toLowerCase();td.append(p)}});
+    [0,1,2].forEach(i=>{if(x.lab[i]>0){const p=el("span",pcV?LAB[i]:LAB[i].slice(0,5)+".");p.className="pl n";p.title=LAB[i];td.append(p)}});if(!td.childNodes.length){td.textContent="Sin labores";td.classList.add("nd")}}})};
+ pinta();
+ const sin=filas.length-con.length;if(sin)w.append(Object.assign(el("p",sin+" bloques sin datos esta semana no se muestran."),{className:"nota"}));
+ c.append(gr);requestAnimationFrame(()=>grafCruce(gr,rbX))}
+/* gráfica del bloque: 8 semanas de trips, larvas e incidencia, con las labores debajo */
+function grafCruce(cont,nom){cont.replaceChildren();if(!nom)return;
+ const {cnt,inc}=cruceDatos(),b=normB(nom),N=8,S8=[];
+ const EV={};ejecuciones(nom).forEach(e=>{const s=semanaISO(e.f),k=s.a+"-"+s.s;(EV[k]=EV[k]||[0,0,0])[e.t]+=e.camas});
+ for(let n=N-1;n>=0;n--){const q=semAnt(year,wk,n),c0=cnt(b,n);S8.push({q,t:c0?c0.t:null,l:c0?c0.l:null,n:c0?c0.n:0,i:inc(b,n),qi:semAnt(year,wk,n+1),e:EV[q.a+"-"+q.s]||[0,0,0]})}
+ const cab=el("div");cab.className="cxh";cab.append(el("b",nom),el("small"," · semanas "+S8[0].q.s+" a "+S8[N-1].q.s+(pcV?"":" (abajo, número de semana)")));cont.append(cab);
+ if(!S8.some(x=>x.t!=null||x.i!=null||x.e.some(v=>v))){cont.append(vacioR("Este bloque no tiene conteos, monitoreos ni labores en las últimas 8 semanas."));return}
+ const ley=el("div");ley.className="cxley";[[CT,"Trips por cama",""],[CL,"Larvas por cama",""],["#878787","Incidencia % (eje derecho)","g"]].forEach(([co,tx,g])=>{const s=el("span"),i=el("i");i.style.borderTopColor=co;if(g)i.className="g";s.append(i,tx);ley.append(s)});cont.append(ley);
+ const cnv=el("canvas");cont.append(cnv);const W=Math.max(300,cont.clientWidth||600),H=pcV?280:250,k=window.devicePixelRatio||1;cnv.width=W*k;cnv.height=H*k;cnv.style.width=W+"px";cnv.style.height=H+"px";
+ const x=cnv.getContext("2d");x.scale(k,k);x.font="11px Montserrat,system-ui,sans-serif";
+ const izq=38,der=40,arr=12,ab=84,max=Math.max(1,...S8.flatMap(s=>[s.t,s.l]).filter(v=>v!=null));
+ let paso=Math.pow(10,Math.floor(Math.log10(max/4)));[1,2,5,10].some(f=>{if(max/(paso*f)<=5){paso*=f;return true}});const tope=Math.ceil(max/paso)*paso;
+ const px=i=>izq+(W-izq-der)*(i+.5)/N,py=v=>arr+(H-arr-ab)*(1-v/tope),pi=v=>arr+(H-arr-ab)*(1-v/100),FR=[1,2,0],fy=i=>H-ab+30+i*17;
+ x.textBaseline="middle";x.textAlign="right";
+ for(let v=0;v<=tope+1e-9;v+=paso){x.strokeStyle="#e4e4ec";x.lineWidth=1;x.beginPath();x.moveTo(izq,py(v));x.lineTo(W-der,py(v));x.stroke();x.fillStyle="#66667a";x.fillText(num(v),izq-6,py(v))}
+ x.textAlign="left";[0,50,100].forEach(v=>{x.fillStyle="#878787";x.fillText(v+"%",W-der+6,pi(v))});
+ x.textAlign="center";S8.forEach((s,i)=>{x.fillStyle=i==N-1?"#2b2c3a":"#66667a";x.font=(i==N-1?"600 ":"")+"11px Montserrat,system-ui,sans-serif";x.fillText((W<520?"":"Sem ")+s.q.s,px(i),H-ab+12)});x.font="11px Montserrat,system-ui,sans-serif";
+ FR.forEach((t,j)=>{x.fillStyle=TC[t][2];x.textAlign="right";x.fillText(TC[t][1],izq-6,fy(j));x.strokeStyle="#eceef3";x.beginPath();x.moveTo(izq,fy(j));x.lineTo(W-der,fy(j));x.stroke()});
+ S8.forEach((s,i)=>FR.forEach((t,j)=>{const v=s.e[t];if(!v)return;const X=px(i),bw=Math.min(30,(W-izq-der)/N-4);x.fillStyle=TC[t][2];x.beginPath();x.roundRect?x.roundRect(X-bw/2,fy(j)-6,bw,12,3):x.rect(X-bw/2,fy(j)-6,bw,12);x.fill();x.fillStyle="#fff";x.textAlign="center";x.font="600 10px Montserrat,system-ui,sans-serif";x.fillText(v,X,fy(j)+.5);x.font="11px Montserrat,system-ui,sans-serif"}));
+ const linea=(campo,color,esc,guion)=>{x.strokeStyle=x.fillStyle=color;x.lineWidth=2.5;x.setLineDash(guion?[5,4]:[]);x.beginPath();let on=false;S8.forEach((s,i)=>{const v=s[campo];if(v==null){on=false;return}on?x.lineTo(px(i),esc(v)):x.moveTo(px(i),esc(v));on=true});x.stroke();x.setLineDash([]);S8.forEach((s,i)=>{const v=s[campo];if(v==null)return;x.beginPath();x.arc(px(i),esc(v),4,0,7);x.fill()})};
+ linea("i","#9a9aa6",pi,true);linea("l",CL,py);linea("t",CT,py);
+ flotante(cnv,S8.map((s,i)=>({X:px(i),t:"Semana "+s.q.s,f:[[CT,"Trips por cama",s.t==null?"sin conteo":num(s.t)+" · "+s.n+(s.n==1?" cama":" camas")],[CL,"Larvas por cama",s.l==null?"sin conteo":num(s.l)],["#878787","Incidencia",s.i==null?"sin monitoreo":num(s.i)+" % (monitoreo sem "+s.qi.s+")"],...FR.filter(t=>s.e[t]).map(t=>[TC[t][2],TC[t][0],s.e[t]+" camas"])]})),(W-izq-der)/N/2);
+ cont.append(Object.assign(el("p","En cada semana, la incidencia es la del monitoreo de la semana anterior. Abajo, camas ejecutadas de cada labor. Pase el mouse o toque la gráfica para ver los datos."),{className:"ayudaR"}))}
 /* ---- frecuencia: semanas en columnas; veces, % de camas, fechas y promedio de días ---- */
 const frec={est:"",vacios:false},ORDEN=[1,2,0];
 /* recorre todas las semanas con datos, también las que llevan @n */
@@ -914,8 +979,8 @@ function panelBloque(pan,nom,F){pan.replaceChildren();
  const v=(F.todos.find(f=>f[0]==nom)||[0,[]])[1],cam=F.camas.get(nom)||0;
  const fin=monday(year,wk);fin.setDate(fin.getDate()+6);const finI=isoD(fin);
  const cab=el("div");cab.className="crh";cab.append(el("h3",nom),el("small",cam?cam+" camas":""));pan.append(cab);
- {const v=incDe(year,wk).get(normB(nom));if(v!=null){const a=monday(year,wk);a.setDate(a.getDate()-7);const s=semanaISO(isoD(a)),p=incDe(s.a,s.s).get(normB(nom)),l=el("p");l.className="crinc";
-  l.append(el("span","Incidencia de trips ("+INCN[incCampo].toLowerCase()+"), semana "+wk+": "));const ch=el("i",num(v)+" %");ch.className="inc "+tonoInc(v);l.append(ch);
+ {const q=semAnt(year,wk),v=incDe(q.a,q.s).get(normB(nom));if(v!=null){const s=semAnt(year,wk,2),p=incDe(s.a,s.s).get(normB(nom)),l=el("p");l.className="crinc";
+  l.append(el("span","Incidencia de trips ("+INCN[incCampo].toLowerCase()+"), monitoreo semana "+q.s+": "));const ch=el("i",num(v)+" %");ch.className="inc "+tonoInc(v);l.append(ch);
   if(p!=null){const d=v-p,q=el("small"," · semana "+s.s+": "+num(p)+" %"+(Math.abs(d)<0.05?" =":d>0?" ▲":" ▼"));q.className=d>0.05?"sube":d<-0.05?"baja":"";l.append(q)}pan.append(l)}}
  const sec=t=>{const s=el("div");s.className="crs";s.append(el("h4",t));pan.append(s);return s};
  /* esta semana */
@@ -958,8 +1023,10 @@ function incDe(y,w){const k=y+"|"+w+"|"+incCampo+"|"+MON.length;if(incM[k])retur
  MON.forEach(x=>{const v=x[incCampo];if(v===null||v===undefined||isNaN(v))return;const s=semanaISO(x.f);if(s.a!=y||s.s!=w)return;const p=x.camas>0?x.camas:1,a=m.get(x.b)||[0,0];a[0]+=v*p;a[1]+=p;m.set(x.b,a)});
  const r=new Map;m.forEach(([s,p],b)=>r.set(b,s/p));return incM[k]=r}
 const tonoInc=v=>v<30?"iv":v<60?"ia":"ir";
-function incChip(caja,nom,corto){const v=incDe(year,wk).get(normB(nom));if(v==null)return;const s=el("i",(corto?"":"Trips ")+num(v)+" %");s.className="inc "+tonoInc(v);
- s.title=INCN[incCampo]+" · semana "+wk+": "+num(v)+" % (promedio ponderado por longitud de cama)";caja.append(s);return s}
+/* la incidencia que se muestra es la del monitoreo de la semana anterior a la elegida */
+const semAnt=(y,w,n=1)=>{const a=monday(y,w);a.setDate(a.getDate()-7*n);return semanaISO(isoD(a))};
+function incChip(caja,nom,corto){const q=semAnt(year,wk),v=incDe(q.a,q.s).get(normB(nom));if(v==null)return;const s=el("i",(corto?"":"Trips ")+num(v)+" %");s.className="inc "+tonoInc(v);
+ s.title=INCN[incCampo]+" · monitoreo de la semana "+q.s+" (anterior a la "+wk+"): "+num(v)+" % (promedio ponderado por longitud de cama)";caja.append(s);return s}
 function cambiarInc(v){incCampo=v;try{localStorage.setItem("trips-plan-inc",v)}catch(e){}render()}
 const MK="trips-plan-monitoreo";let MON=[];try{MON=JSON.parse(localStorage.getItem(MK))||[]}catch(e){}
 const MONL={inc:"% incidencia de trips",bot:"Trips por botón",lpa:"Larvas por adulto",dano:"% daño por trips",area:"% área con trips o daño"};
