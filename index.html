@@ -126,6 +126,7 @@ body.fis #lado button.on{background:var(--labs);color:var(--labt)}body.fis #tabs
 .sumD{display:block;font-size:10.5px;font-weight:500;margin-top:3px;white-space:nowrap;opacity:.92}.mv .sumD{font-size:8.5px;white-space:normal;line-height:1.1}
 .ptos{float:right;display:inline-flex;gap:2px;margin:0 1px;cursor:help}.ptos i{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--c);box-sizing:border-box;background:#fff}.ptos i.h{background:var(--c)}
 .nb .ptos{float:none;margin-left:4px;vertical-align:1px}
+.crtc{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;color:var(--os);font-size:14px}.crtc .sg{flex:0 0 auto;width:auto;min-width:250px;margin:0}
 .crtot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 4px}.mv .crtot{grid-template-columns:1fr}
 .crtot>div{border:1px solid #dcdde8;border-top:4px solid;border-radius:10px;padding:8px 10px;background:#fff}
 .crtot h4{margin:0 0 6px;font-size:13px;display:flex;align-items:center;gap:6px;color:var(--os)}
@@ -868,7 +869,7 @@ function cronoInteractivo(r){
  const ley=el("div");ley.className="crley";
  [1,2,0].forEach(k=>{const x=el("span");x.append(chip(TC[k][1],TC[k][2]),TC[k][0]);ley.append(x)});
  [["hecho","h"],["parcial","p"],["pendiente","n"]].forEach(([t,k])=>{const x=el("span");x.append(chip("","#555",k),t);ley.append(x)});
- totalesCrono(c,F);c.append(ley);
+ const tbox=el("div");tbox.className="crtb";c.append(tbox,ley);
  if(!rb||!F.todos.some(f=>f[0]==rb))rb=(F.filas[0]||F.todos[0]||[null])[0];
  const lista=verTodosR?F.todos:F.filas,a=monday(year,wk);
  const g=el("div");g.className="crg";c.append(g);
@@ -876,7 +877,7 @@ function cronoInteractivo(r){
  const hr=t.insertRow();hr.append(el("th","Bloque"));
  DIAS.forEach((d,i)=>{const f=new Date(a);f.setDate(f.getDate()+i);const th=el("th",d+" "+f.getDate());if(diaGris(i))th.className="gr";hr.append(th)});
  const pan=el("div");pan.className="crp";g.append(pan);
- const sel=n=>{rb=n;t.querySelectorAll("tr.on").forEach(x=>x.classList.remove("on"));[...t.rows].find(x=>x.dataset.b==n)?.classList.add("on");panelBloque(pan,n,F);if(!pcV)pan.scrollIntoView({block:"nearest",behavior:"smooth"})};
+ const sel=n=>{rb=n;t.querySelectorAll("tr.on").forEach(x=>x.classList.remove("on"));[...t.rows].find(x=>x.dataset.b==n)?.classList.add("on");panelBloque(pan,n,F);totalesCrono(tbox,F);if(!pcV)pan.scrollIntoView({block:"nearest",behavior:"smooth"})};
  lista.forEach(([nom,v])=>{const tr=t.insertRow();tr.dataset.b=nom;tr.tabIndex=0;if(nom==rb)tr.className="on";
   tr.onclick=()=>sel(nom);tr.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();sel(nom)}};
   tr.insertCell().textContent=nom.replace("Bloque ","B ");
@@ -886,18 +887,21 @@ function cronoInteractivo(r){
  if(!lista.length){const td=t.insertRow().insertCell();td.colSpan=8;td.className="vac";td.textContent="No hay programación en esta semana"}
  const sinN=F.todos.length-F.filas.length;
  if(sinN){const b=el("button",verTodosR?"Ocultar los bloques sin programación":"Ver también los "+sinN+" bloques sin programación");b.type="button";b.className="lnk";b.onclick=()=>{verTodosR=!verTodosR;render()};tw.append(b)}
- panelBloque(pan,rb,F)}
+ panelBloque(pan,rb,F);totalesCrono(tbox,F)}
 /* totales de la semana: ejecutadas, programadas por hacer y % del área de la finca */
-function totFis(F){const camasF=[...F.camas.values()].reduce((a,b)=>a+b,0),T=[0,1,2].map(()=>({e:0,pp:0}));
- F.todos.forEach(([,v])=>v.forEach(([p,hh],i)=>{const k=i%3;T[k].e+=hh;T[k].pp+=Math.max(p-hh,0)}));return {camasF,T}}
+function totFis(F,nom){const lst=nom?F.todos.filter(f=>f[0]==nom):F.todos,camasF=nom?(F.camas.get(nom)||0):[...F.camas.values()].reduce((a,b)=>a+b,0),T=[0,1,2].map(()=>({e:0,pp:0}));
+ lst.forEach(([,v])=>v.forEach(([p,hh],i)=>{const k=i%3;T[k].e+=hh;T[k].pp+=Math.max(p-hh,0)}));return {camasF,T}}
 const pctF=(x,camasF)=>camasF?(Math.round(1000*x/camasF)/10).toLocaleString("es-CO")+" %":"—";
-function totalesCrono(c,F){const {camasF,T}=totFis(F),n=x=>x.toLocaleString("es-CO"),g=el("div");g.className="crtot";
+let totFinca=false;
+function totalesCrono(c,F){c.replaceChildren();const nom=totFinca?null:rb,{camasF,T}=totFis(F,nom),n=x=>x.toLocaleString("es-CO"),g=el("div");g.className="crtot";
+ const cab=el("div");cab.className="crtc";cab.append(el("b",(nom?nom:"Toda la finca")+" · "+n(camasF)+" camas"));
+ segmento(cab,[["Bloque elegido","b"],["Toda la finca","f"]],totFinca?"f":"b",v=>{totFinca=v=="f";totalesCrono(c,F)});c.append(cab);
  [1,2,0].forEach(k=>{const t=T[k],b=el("div");b.style.borderTopColor=TC[k][2];const h4=el("h4");h4.append(chip(TC[k][1],TC[k][2],"h"),TC[k][0]);b.append(h4);
   [["Ejecutadas a la fecha",t.e],["Programadas por hacer",t.pp]].forEach(([a,v])=>{const r=el("div");r.className="fr";r.append(el("span",a),el("b",n(v)));b.append(r)});
   const r=el("div");r.className="fr tt";r.append(el("span","Total semana"),el("b",n(t.e+t.pp)));b.append(r);
   const br=el("div"),x1=el("i"),x2=el("i");br.className="br";x1.style.cssText="background:"+TC[k][2]+";width:"+(camasF?Math.min(100,100*t.e/camasF):0)+"%";x2.style.cssText="background:"+TCL[k][0]+";width:"+(camasF?Math.min(100,100*t.pp/camasF):0)+"%";br.append(x1,x2);
-  br.title=pctF(t.e,camasF)+" de la finca cubierta · "+pctF(t.pp,camasF)+" por cubrir";b.append(br,el("small",pctF(t.e,camasF)+" cubierta · "+pctF(t.pp,camasF)+" por cubrir"));g.append(b)});
- c.append(g,Object.assign(el("p","Barra = todas las camas de la finca ("+n(camasF)+"). Color fuerte: cubierta esta semana. Claro: programada por hacer. Gris: sin plan."),{className:"ayudaR"}))}
+  br.title=pctF(t.e,camasF)+(nom?" del bloque":" de la finca")+" cubierta · "+pctF(t.pp,camasF)+" por cubrir";b.append(br,el("small",pctF(t.e,camasF)+" cubierta · "+pctF(t.pp,camasF)+" por cubrir"));g.append(b)});
+ c.append(g,Object.assign(el("p",(nom?"Barra = las "+n(camasF)+" camas del bloque. Toque otro bloque en el cronograma para ver el suyo":"Barra = todas las camas de la finca ("+n(camasF)+")")+". Color fuerte: cubierta esta semana. Claro: programada por hacer. Gris: sin plan."),{className:"ayudaR"}))}
 const hace=f=>{const n=Math.round((Date.parse(isoHoy())-Date.parse(f))/864e5);return n==0?"hoy":n==1?"ayer":n>0?"hace "+n+" días":n==-1?"mañana":"en "+(-n)+" días"};
 function panelBloque(pan,nom,F){pan.replaceChildren();
  if(!nom){pan.append(Object.assign(el("p","No hay bloques en esta semana."),{className:"vacio"}));return}
