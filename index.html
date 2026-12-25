@@ -126,6 +126,8 @@ td input{color:var(--fg)}.pc tbody td{font-size:12.5px}.pc .cd.f4>.cp{margin:0}.
 .svgI{display:block}.svgI text{font-family:Montserrat,system-ui,sans-serif}.svgI .ej{font-size:11px;fill:#66667a}.svgI .sm{font-size:11.5px;font-weight:700;fill:#423e6b}.svgI .fin{font-size:11.5px;font-weight:700;fill:#252440}.svgI .pz{font-size:10.5px;font-weight:700;fill:#fff;pointer-events:none}.svgI [data-t]{cursor:pointer}
 #inch details{margin-top:8px;font-size:13px}#inch summary{cursor:pointer;color:var(--mu)}.iht.yo{background:#eae8f6;border-radius:6px}.leyE{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
 #cal>div.selB{width:360px;max-width:94vw;max-height:84vh;display:flex;flex-direction:column;gap:7px}.selB input[type=search]{height:40px;border:1px solid #c0c1d0;border-radius:9px;padding:0 10px;font-size:16px}.selB .lb{overflow:auto;flex:1;min-height:120px}.selB .fb_{display:grid;grid-template-columns:22px 56px minmax(0,1fr) 62px;gap:8px;align-items:center;padding:3px 6px;border-radius:7px}.selB .fb_.on{background:#eae8f6}#cal>div.selB .fb_ button{border:0;width:auto;margin:0;min-height:0;background:none;font:700 13.5px Montserrat,system-ui,sans-serif;text-align:left;height:36px;padding:0;color:var(--fg)}.selB .fb_ em{font-style:normal;font-size:11px;text-align:center}.selB .fb_ input{width:18px;height:18px}
+#cal>div.carga>button.op{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;color:#252440;border:2px solid #c0c1d0;border-radius:12px;padding:12px;margin:0 0 8px;min-height:56px}#cal .carga .op i{flex:none;width:14px;height:14px;border-radius:50%}#cal .carga .op small{display:block;font-weight:500;color:#66667a;margin-top:2px}
+.carga .banda{color:#fff;font-weight:700;font-size:16px;border-radius:10px;padding:10px 12px;margin-bottom:8px}.carga .avisoT{background:#fdf0d5;border-radius:8px;padding:8px 10px;font-size:13px}
 @media print{.ordB small{display:none}.tfis{zoom:.8}.tfis th{position:static!important}}
 /* ventanas */
 #cal{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:20}
@@ -1428,12 +1430,26 @@ function agregarMon(r,nombre){
  const ok=el("button",nuevos.length?"Agregar "+nuevos.length+" monitoreos":"Aceptar");
  ok.onclick=()=>{bg.remove();if(!nuevos.length)return;MON=MON.concat(nuevos);try{localStorage.setItem(MK,JSON.stringify(MON));autoSync()}catch(e){aviso("No se pudo guardar en este equipo.")}render();toast(nuevos.length+" monitoreos agregados")};
  box.append(ok);if(nuevos.length){const no=el("button","Cancelar");no.onclick=()=>bg.remove();box.append(" ",no)}document.body.append(bg)}
-function subirExcelConteos(){const i=el("input");i.type="file";i.accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";i.style.display="none";i.id="archivoC";document.getElementById("archivoC")?.remove();document.body.append(i);
+/* antes de abrir el archivo se pregunta qué se va a cargar; ninguna opción viene marcada */
+const COLT={"Sacudido":"#e8890c","Soplado":"#2f7fc1","Aspirado":"#8a4fb5","Fogoneo":"#c0392b","Monitoreo general":"#17855c"};
+function cajaCarga(tit){$("cal")?.remove();const bg=el("div");bg.id="cal";const box=el("div");box.className="carga";bg.append(box);box.append(el("h3",tit));bg.onclick=e=>{if(e.target===bg)bg.remove()};document.body.append(bg);return [bg,box]}
+function opcion(box,tit,sub,color,fn){const b=el("button"),i=el("i"),t=el("span");b.type="button";b.className="op";i.style.background=color;t.append(el("b",tit));if(sub)t.append(el("small",sub));b.append(i,t);b.onclick=fn;box.append(b)}
+function subirExcelConteos(){const [bg,box]=cajaCarga("¿Qué va a cargar?");
+ opcion(box,"Conteo de una estrategia física","Sacudido, soplado, aspirado o fogoneo","#54518a",pedirEstrategia);
+ opcion(box,"Monitoreo","Tablas de monitoreo o conteo de monitoreo general","#17855c",()=>{bg.remove();abrirArchivoCarga("Monitoreo general")});
+ boton(box,"Cancelar","",()=>bg.remove(),"")}
+function pedirEstrategia(){const [bg,box]=cajaCarga("¿De cuál estrategia es el conteo?");box.append(Object.assign(el("p","Después elige el archivo."),{className:"nota"}));
+ TIPOS.filter(t=>t!="Monitoreo general").forEach(t=>opcion(box,t,"",COLT[t],()=>{bg.remove();abrirArchivoCarga(t)}));
+ boton(box,"‹ Volver","",subirExcelConteos,"")}
+function abrirArchivoCarga(tipo){const i=el("input");i.type="file";i.accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";i.style.display="none";i.id="archivoC";document.getElementById("archivoC")?.remove();document.body.append(i);
  i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;let r;
-  try{const u=new Uint8Array(await f.arrayBuffer());if(!(u[0]==80&&u[1]==75)){r=leerTablasCSV(new TextDecoder().decode(u));if(!r)throw new Error("el archivo no es un Excel .xlsx ni un CSV de tablas de monitoreo (Fecha, Bloque, Sector, Categoría, Descripción, Valor, Longitud de camas)")}else r=await leerConteosExcel(u)}catch(e){return aviso("No se pudo leer el Excel: "+e.message)}if(r.mon)return agregarMon(r,f.name);
+  try{const u=new Uint8Array(await f.arrayBuffer());if(!(u[0]==80&&u[1]==75)){r=leerTablasCSV(new TextDecoder().decode(u));if(!r)throw new Error("el archivo no es un Excel .xlsx ni un CSV de tablas de monitoreo (Fecha, Bloque, Sector, Categoría, Descripción, Valor, Longitud de camas)")}else r=await leerConteosExcel(u)}catch(e){return aviso("No se pudo leer el Excel: "+e.message)}if(r.mon){if(tipo=="Monitoreo general")return agregarMon(r,f.name);
+   const [b2,x2]=cajaCarga("El archivo no es un conteo de "+tipo);x2.append(el("p","«"+f.name+"» trae tablas de monitoreo (incidencia), no conteos de una estrategia."));
+   boton(x2,"Cargar como monitoreo","",()=>{b2.remove();agregarMon(r,f.name)},"");x2.append(" ");boton(x2,"Cambiar","",subirExcelConteos,"");return}
   const llave=x=>[x.bloque??x.b,x.fecha??x.f,x.cama??x.c,x.trips??x.t,x.larvas??x.l].join("|"),ya=new Set(todas().map(llave)),vistos=new Set();
   const nuevos=r.ok.filter(x=>{const k=llave(x);if(ya.has(k)||vistos.has(k))return false;vistos.add(k);return true});
-  const bg=el("div");bg.id="cal";const box=el("div");box.className="carga";bg.append(box);box.append(el("h3","Subir Excel de conteos"));
+  const [bg,box]=cajaCarga("Confirmar carga");
+  const banda=el("div",tipo=="Monitoreo general"?"Conteo de MONITOREO GENERAL":"Conteo de "+tipo.toUpperCase());banda.className="banda";banda.style.background=COLT[tipo];box.append(banda);
   if(!r.ok.length)box.append(el("p","No se encontraron conteos válidos en «"+f.name+"»."));
   else{const fs=r.ok.map(x=>x.f).sort(),bs=new Set(r.ok.map(x=>x.b));
    box.append(el("p","«"+f.name+"», hoja «"+r.hoja+"»: "+r.ok.length+" conteos de "+bs.size+" bloques, del "+fcorta(fs[0])+" al "+fcorta(fs.at(-1))+"."))}
@@ -1441,11 +1457,14 @@ function subirExcelConteos(){const i=el("input");i.type="file";i.accept=".xlsx,.
   if(r.ok.length-nuevos.length)nota((r.ok.length-nuevos.length)+" ya estaban en este equipo (o repetidos en el archivo) y no se vuelven a agregar.");
   if(r.vacios)nota(r.vacios+" filas traían Trips o Larvas vacío; se tomó como 0.");
   if(r.mal.length)nota(r.mal.length+" filas sin bloque, fecha o números válidos se omiten (filas "+r.mal.slice(0,8).join(", ")+(r.mal.length>8?"…":"")+").");
-  let tipo=cv.tipo||"Monitoreo general";
-  if(nuevos.some(x=>!x.tipo)){const l=el("label",r.conTipo?"Estrategia para las filas que no la traen":"¿De qué estrategia son estos conteos?");l.className="cp";const s=el("select");TIPOS.forEach(t=>{const o=el("option",t);o.value=t;s.append(o)});s.value=tipo;s.onchange=()=>tipo=s.value;l.append(s);box.append(l)}
-  if(nuevos.length)nota("Quedan en «Pendientes» y aparecen de inmediato en las gráficas y en el Resumen. Al tocar «Subir información», los que ya estén en el Sheets se omiten.");
-  const ok=el("button",nuevos.length?"Agregar "+nuevos.length+" conteos":"Aceptar");ok.onclick=()=>{bg.remove();if(!nuevos.length)return;C.filas.push(...nuevos.map(x=>nueva(x.b,x.f,x.c,x.t,x.l,x.tipo||tipo)));guardarC();render();toast(nuevos.length+" conteos agregados")};
-  box.append(ok);if(nuevos.length){const no=el("button","Cancelar");no.onclick=()=>bg.remove();box.append(" ",no)}document.body.append(bg)};
+  const otros={};nuevos.forEach(x=>{if(x.tipo&&x.tipo!=tipo)otros[x.tipo]=(otros[x.tipo]||0)+1});const dif=Object.entries(otros);
+  if(dif.length){const av=el("p","Atención: el archivo trae otro tipo en algunas filas ("+dif.map(([t,n])=>t+": "+n).join(", ")+"). Elija cuál usar.");av.className="avisoT";box.append(av)}
+  if(nuevos.length)nota("Quedan en «Pendientes» y se ven en las gráficas. Los que ya estén en el Sheets se omiten al subir.");
+  const meter=todos=>{bg.remove();if(!nuevos.length)return;C.filas.push(...nuevos.map(x=>nueva(x.b,x.f,x.c,x.t,x.l,todos?tipo:x.tipo||tipo)));guardarC();render();toast(nuevos.length+" conteos agregados")};
+  if(!nuevos.length)boton(box,"Aceptar","",()=>bg.remove(),"");
+  else{boton(box,"Agregar "+(dif.length?"todos como ":nuevos.length+" conteos de ")+tipo,"",()=>meter(true),"");
+   if(dif.length){box.append(" ");boton(box,"Agregar con el tipo del archivo","",()=>meter(false),"")}
+   box.append(" ");boton(box,"Cambiar","",subirExcelConteos,"");box.append(" ");boton(box,"Cancelar","",()=>bg.remove(),"")}};
  i.click()}function tablaC(p,enc,filas){const w=el("div");w.className="tablaC";const t=el("table"),q=el("tr");enc.forEach(x=>q.append(el("th",x)));t.append(q);
  filas.forEach(([v,id])=>{const f=el("tr");v.forEach(x=>f.append(el("td",x)));if(id){const d=el("td");boton(d,"","x",()=>{C.filas=C.filas.filter(z=>z.id!=id);guardarC();render()}).ariaLabel="Quitar registro";f.append(d)}t.append(f)});w.append(t);p.append(w)}
 
