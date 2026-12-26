@@ -117,6 +117,9 @@ td input{color:var(--fg)}.pc tbody td{font-size:13px}.pc .cd.f4>.cp{margin:0}.im
 .pc #cal.vpop{background:transparent;display:block}.pc #cal.vpop>div{position:fixed;width:270px;max-height:calc(100vh - 16px);border:2px solid var(--os);box-shadow:0 10px 28px #0005}.pc #cal.vpop label.opc{padding:5px 2px}
 .tfis .pts{display:flex;justify-content:center;gap:5px;padding:2px 0 4px}.tfis .pts i{width:10px;height:10px;border-radius:50%;border:2px solid var(--c);background:#fff}.tfis .pts i.on{background:var(--c)}.tfis thead th.hoy .pts i{box-shadow:0 0 0 1.5px #fff}.mv .tfis .pts{gap:3px}.mv .tfis .pts i{width:8px;height:8px}
 .tfis tbody .fb{vertical-align:middle!important;padding-top:4px!important}.tfis .fb .inc{margin-top:5px}
+.tfis .lb{display:block;margin:0 auto;width:calc(100% - 8px);height:30px;min-height:0;padding:0;border-radius:8px;border:1px solid #d9d8e6;background:#fff;color:var(--c);font:800 13px Montserrat,system-ui;cursor:pointer}
+.tfis .lb.ej{border-style:dashed}.tfis .lb.pg{border:1px solid var(--c);background:var(--f)}.tfis .lb.ej.pg{background:#fff}.tfis .lb.ok,.tfis .lb.ej.pg.ok{border:1px solid var(--c);background:#2e7d4f;color:#fff}
+.tfis .lb.sinE{border:1px dashed var(--c);background:repeating-linear-gradient(45deg,var(--f),var(--f) 4px,#fff 4px,#fff 8px)}
 .tfis td.atr{box-shadow:inset 0 0 0 2px #b3261e}.tfis td.sm{background:#f7f6fb;font-size:13px;color:#4a4a66}.tfis td.sm.te_{font-weight:700;color:var(--fg)}.tfis td.vac{padding:18px;text-align:left;color:var(--mu)}
 .tfis th.ordB,td.ordB{cursor:pointer;background:var(--os)!important;color:#fff!important}.tfis th.ordB small,td.ordB small{display:block;font-size:11px;font-weight:600;white-space:nowrap;color:#fff!important}
 .ordP{font-weight:700}.bt.solo.on{background:var(--ac);color:#fff;border-color:var(--ac)}.cuantos{font-size:13px;color:var(--mu);align-self:center;white-space:nowrap}.filt{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.mv .filt{margin-top:7px}.mv .filt .bt{height:36px;font-size:13px;padding:0 11px}.bt.ordM{height:36px;font-size:13px;margin:0 0 8px}
@@ -319,6 +322,7 @@ button,select,summary{font-family:inherit}
 .mr .rng{border-radius:8px;padding:3px;margin:2px 0}.mr .rng>small{display:block;font-size:11px}.mr .quita{border:0;background:none;color:#a11d1d;width:32px;height:32px}
 .pc .mr2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
 .mv .mr th:first-child{width:31%}.mv .mr td{padding:4px 1px}.mv .mr td.nm_{font-size:11px}.mv .mr td.nm_ i{width:4px;margin-right:4px}.mv .mr select{font-size:11px;width:100%;padding:0}.mv .mr th{padding:6px 1px}
+.cd.solo_img{padding:0;overflow:hidden}.cimg{display:block;width:100%;height:auto}
 .exN label{display:block;text-align:left;font-size:13px;font-weight:600;margin:8px 0}.exN select,.exN input{display:block;width:100%;height:40px;margin-top:3px;border:1px solid #c0c1d0;border-radius:8px;font-size:16px;padding:0 8px}
 }
 </style></head><body>
@@ -587,6 +591,7 @@ function porColumna(f){
 }
 function refresh(activo){
  if(esF()&&!res&&!con)return pintaTab(activo);
+ if(!res&&!con){if(LABP)LABP();return}
  for(const z of cells){const {c,td,i}=z;
   if(z.tipo=="calc")td.textContent=show(c,value(cur,c.ref));
   else if(z.tipo=="chk"){const gh=c.gen&&S[K(c.gen)],gp=c.gen&&isProg(c.gen),p_=isProg(c);td.textContent=S[K(c)]||(gh&&c.tt==1?"✓":"");td.style.background=p_?(c.lv?"#BFE8EA":c.tt!=null?TT[c.tt][4]:colLab(c)[labor(c.ref)])+(S[K(c)]?"":"99"):(bgOf(c)===OFF?OFF:"#fff");
@@ -828,9 +833,9 @@ function imagen(grupo,parte,d){
 function cronograma(){
  const TIPO=[["Sa","#e8890c","#fbdcb3","Sacudido"],["So","#2f7fc4","#c4def2","Soplado"],["As","#8a4fb5","#e0cdee","Aspirado"],["Fo","#c0392b","#f4c7c2","Fogoneo"]];
  const {todos,filas}=fisSemana(),IN=new Map(fisSemana().todos.map(([n])=>[normB(n),incVig(n)?.v]).filter(x=>x[1]!=null)),TI={iv:["#eaf3de","#27500a"],ia:["#faeeda","#633806"],ir:["#fcebeb","#791f1f"]};
- const sin=todos.filter(f=>!filas.includes(f)).map(f=>f[0].replace("Bloque ",""));
- const c=el("canvas"),lineas=[];let l="Sin programación: ";sin.forEach((b,i)=>{const t=b+(i<sin.length-1?", ":"");if((l+t).length>80){lineas.push(l);l=""}l+=t});if(sin.length)lineas.push(l);
- const alto=130+146+Math.max(filas.length,1)*44+(IN.size?36:20)+lineas.length*16;c.width=1080;c.height=alto*2;const g=c.getContext("2d");g.scale(2,2);
+ const sin=todos.filter(f=>!filas.includes(f)).map(f=>[f[0].replace("Bloque ",""),IN.get(normB(f[0]))]).sort((a,b)=>(b[1]??-1)-(a[1]??-1));
+ const c=el("canvas"),altoSin=sin.length?36+Math.ceil(sin.length/5)*24:0;
+ const alto=130+146+Math.max(filas.length,1)*44+(IN.size?36:20)+altoSin;c.width=1080;c.height=alto*2;const g=c.getContext("2d");g.scale(2,2);
  const caja=(x,y,w,h,f,borde,r=4)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.fillStyle=f;g.fill();if(borde){g.strokeStyle=borde;g.lineWidth=1.5;g.stroke()}};
  const t=(s,x,y,tam,color="#383A35",peso=600,al="center")=>{g.fillStyle=color;g.font=peso+" "+tam+"px Montserrat,system-ui,sans-serif";g.textAlign=al;g.textBaseline="middle";g.fillText(s,x,y)};
  g.fillStyle="#fff";g.fillRect(0,0,540,alto);g.fillStyle="#545386";g.fillRect(0,0,540,62);
@@ -856,8 +861,9 @@ function cronograma(){
     caja(px,py,22,17,hecho?fuerte:h>0?suave:"#fff",fuerte);t(s,px+11,py+9,10,hecho?"#fff":fuerte,700)})}
   y+=44});
  if(!filas.length){t("No hay programación en esta semana",270,y+16,13,"#545386",700);y+=31}
- lineas.forEach((l,i)=>t(l,10,y+14+i*16,11,"#4A4A66",500,"left"));
- if(IN.size)t("Trips = "+INCN[incCampo].toLowerCase()+", % del último monitoreo hasta la semana "+wk+".",10,y+14+lineas.length*16,11,"#4A4A66",500,"left");
+ if(sin.length){y+=8;celda(X0,y,524,22,"#545386");t("Bloques sin atender esta semana: "+sin.length,X0+6,y+11.5,11.5,"#fff",700,"left");y+=26;
+  sin.forEach(([b,vi],i)=>{const sx=X0+(i%5)*105,sy=y+Math.floor(i/5)*24,ci=vi==null?["#f1f1f7","#4A4A66"]:TI[tonoInc(vi)];caja(sx,sy,101,20,ci[0],null,6);t(b,sx+6,sy+10.5,11,"#383A35",700,"left");t(vi==null?"sin dato":num(vi)+" %",sx+95,sy+10.5,10.5,ci[1],600,"right")});y+=Math.ceil(sin.length/5)*24}
+ if(IN.size)t("Trips = "+INCN[incCampo].toLowerCase()+", % del último monitoreo hasta la semana "+wk+".",10,y+14,11,"#4A4A66",500,"left");
  return c.toDataURL("image/png")}
 const aArchivo=(url,nom)=>new File([Uint8Array.from(atob(url.split(",")[1]),c=>c.charCodeAt(0))],nom,{type:"image/png"});
 function bajar(f){const a=el("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove()}
@@ -960,12 +966,12 @@ function cronoInteractivo(r){
   lista.forEach(([nom,v])=>{const tr=t.insertRow();fila(tr,nom);const td=tr.insertCell();td.textContent=nom.replace("Bloque ","")+" ";incChip(td,nom,true);
    for(let d=0;d<7;d++){const td=tr.insertCell();if(diaGris(d))td.className="gr";const q=chips(nom,v,d);if(q)td.append(q)}});
   if(!lista.length){const td=t.insertRow().insertCell();td.colSpan=8;td.className="vac";td.textContent="No hay programación en esta semana"}}
- else{const l=el("div");l.className="crm";c.append(l);
-  lista.forEach(([nom,v])=>{const f=el("div");fila(f,nom);const t=el("b",nom);incChip(t,nom);f.append(t);for(let d=0;d<7;d++){const q=chips(nom,v,d);if(!q)continue;const x=el("div");x.append(el("span",dia(d)),q);f.append(x)}l.append(f)});
-  if(!lista.length)l.append(vacioR("No hay programación en esta semana"))}
+ /* en celular se muestra la misma imagen que se envía; tocar una fila abre ese bloque */
+ else{const im=el("img");im.className="cimg";im.alt="Cronograma de controles físicos, semana "+wk;im.src=cronograma();c.replaceChildren(im);c.classList.add("solo_img");
+  im.onclick=e=>{const i=Math.floor((e.offsetY/im.clientHeight*im.naturalHeight/2-284)/44);if(F.filas[i])sel(F.filas[i][0])}}
  const sinN=F.todos.length-F.filas.length;
- if(sinN){const b=el("button",verTodosR?"Ocultar los bloques sin programación":"Ver también los "+sinN+" bloques sin programación");b.type="button";b.className="lnk";b.onclick=()=>{verTodosR=!verTodosR;render()};c.append(b)}
- c.append(ley);g.append(pan);panelBloque(pan,rb,F)}
+ if(sinN&&pcV){const b=el("button",verTodosR?"Ocultar los bloques sin programación":"Ver también los "+sinN+" bloques sin programación");b.type="button";b.className="lnk";b.onclick=()=>{verTodosR=!verTodosR;render()};c.append(b)}
+ if(pcV)c.append(ley);g.append(pan);panelBloque(pan,rb,F)}
 /* totales de la semana: ejecutadas, programadas por hacer y % del área de la finca */
 function totFis(F,nom){const lst=nom?F.todos.filter(f=>f[0]==nom):F.todos,camasF=nom?(F.camas.get(nom)||0):[...F.camas.values()].reduce((a,b)=>a+b,0),T=TC.map(()=>({e:0,pp:0}));
  lst.forEach(([,v])=>v.forEach(([p,hh],i)=>{const k=i%4;T[k].e+=hh;T[k].pp+=Math.max(p-hh,0)}));return {camasF,T}}
@@ -1493,10 +1499,10 @@ const enDia=()=>!enProg()&&!pcV&&!imprime&&modoV=="dia"&&!res&&!con&&week>=MINW;
 const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));guardarC();if(C.url)sincronizar(false);else toast("Guardado en este equipo")}catch(e){aviso("No se pudo guardar. Descargue el Excel para conservar los datos.")}};
 const mover=n=>{let y=year,w=wk+n;if(w<1){y--;if(y<2026)return;w=weeksIn(y)}else if(w>weeksIn(y)){y++;if(y>2027)return;w=1}pick(y,w)};
 /* nombre, nombre corto, hoja (0–3) o "R" resumen / "C" conteo, detalle, ícono */
-const SEC=[["Inicio","Inicio","R","ini","res"],["Pendientes","Pendientes","R","pen","act"],["Trampeo y labores","Labores",0,0,"lab"],["Aplicaciones","Aplicaciones",3,0,"apl"],["Estrategias físicas","Estrategias",1,0,"so"],["Conteo","Conteo","C",0,"con"],["Resumen","Resumen","R","res","res"],["Frecuencia por bloque y semana","Frecuencia","R","fre","his"],["Resúmenes WhatsApp","WhatsApp","R","wa","comp"],["Rendimientos y frecuencias","Rendimientos","R","ren","pen"],["Responsables","Responsables","R","rsp","gear"]];
-const GRUP=[["Hoy",["ini","pen"]],["Digitar",["lab","apl","so","con"]],["Análisis",["res","fre","wa"]],["Ajustes",["ren","rsp"]]];
+const SEC=[["Inicio","Inicio","R","ini","res"],["Pendientes","Pendientes","R","pen","act"],["Estrategias físicas","Estrategias",1,0,"so"],["Conteo","Conteo","C",0,"con"],["Trampeo y labores","Labores",0,0,"lab"],["Aplicaciones","Aplicaciones",3,0,"apl"],["Resumen","Resumen","R","res","res"],["Frecuencia por bloque y semana","Frecuencia","R","fre","his"],["Resúmenes WhatsApp","WhatsApp","R","wa","comp"],["Rendimientos y frecuencias","Rendimientos","R","ren","pen"],["Responsables","Responsables","R","rsp","gear"]];
+const GRUP=[["Hoy",["ini","pen"]],["Digitar",["so","con","lab","apl"]],["Análisis",["res","fre","wa"]],["Ajustes",["ren","rsp"]]];
 const activa=([,,h,e])=>h==="R"?res&&parteR==e:h==="C"?con:!res&&!con&&h===cur;
-function ir([,,h,e]){document.activeElement?.blur();const cambia=h==="R"?!res||parteR!=e:h==="C"?!con:(res||con||h!==cur);res=h==="R";con=h==="C";if(res)parteR=e;if(!res&&!con){cur=h;if(esF(h))est=e}render();if(cambia&&!(esF()&&!res&&!con)){$("wrap").scrollTo(0,0)}}
+function ir([,,h,e]){document.activeElement?.blur();const cambia=h==="R"?!res||parteR!=e:h==="C"?!con:(res||con||h!==cur);res=h==="R";con=h==="C";if(res)parteR=e;if(!res&&!con){cur=h;if(esF(h))est=e}render();if(cambia&&(res||con)){$("wrap").scrollTo(0,0)}}
 const zoomA=d=>{zoom=Math.min(2,Math.max(.3,zoom+d));render()};
 function menu(){
  const f=el("div");f.id="menuF";const m=el("div");m.id="menu";f.append(m);f.onclick=()=>f.remove();
@@ -1537,9 +1543,7 @@ function render(){
   pie.append(sub,modos);
  }
  $("wrap").onscroll=null;
- if(con){cells=[];vistaConteo()}else if(res)vistaResumen();else if(esF())vistaTablero();else{
-  if(!pcV&&week>=MINW&&!enProg())franja();
-  tabla();if(enDia())vistaDia();else if(enProg())vistaProg();barra();refresh()}
+ if(con){cells=[];vistaConteo()}else if(res)vistaResumen();else if(esF())vistaTablero();else vistaLabores();
  pie.hidden=pcV||!modos.children.length;
 }
 /* franja de días y cambio Por día / Semana completa */
@@ -1597,7 +1601,7 @@ function irSem(i,dia){i=Math.max(MINW,Math.min(MAXW,i));const th=monday(2026,52)
 const hoyG=()=>{const a=monday(2026,52),h=new Date();return Math.round((new Date(h.getFullYear(),h.getMonth(),h.getDate())-a)/864e5)};
 /* variedad abreviada dentro de la casilla de Ejec. */
 const cortaV=t=>{const l=(t||"").split(", ").filter(Boolean);if(!l.length)return "";const p=l[0].split(/\s+/),a=p.length>1?p[0].slice(0,3)+" "+p[1].slice(0,2):l[0].slice(0,5);return a+(l.length>1?" +"+(l.length-1):"")};
-function pintaCelda(x){const c=x.c,i=x.i;if(x.s){x.vs.textContent=cortaV(S[c.kV]);x.td.classList.toggle("cv",!!S[c.kV]);x.td.title=S[c.kV]||"";x.td.classList.toggle("atr",atrasada(x))}
+function pintaCelda(x){const c=x.c,i=x.i;if(x.s)x.td.classList.toggle("atr",atrasada(x));else{x.vs.textContent=cortaV(S[c.kV]);x.td.classList.toggle("cv",!!S[c.kV]);x.td.title=S[c.kV]||""}
  const v=x.s?vE(c):vP(c);i.value=v>0||(x.s&&c.kE in S&&S[c.kE]!=="")?v:"";
  x.td.style.background=x.s&&v>0?TCL[x.k][0]:"";x.td.style.color=x.s&&v>0?TCL[x.k][1]:"";marcaToca(x.td,x.bloque,FIS[x.k],x.g)}
 const pintaFila=x=>tbC.forEach(y=>{if(y.r===x.r&&y.i!==document.activeElement)pintaCelda(y)});
@@ -1626,27 +1630,26 @@ function teclaF(e,x){const n=TB.n*4;let g=x.g,r=x.r,s=x.s;const k=e.key;
  else if(k=="PageUp")g-=7;else if(k=="PageDown")g+=7;
  else if(k=="Home"){g=hoyG();e.preventDefault();return saltaF(g,r,s)}
  else if(k==" "){e.preventDefault();return llenaF(x)}
- else if(k=="v"||k=="V"){e.preventDefault();return variedadF(x)}
+ else if(k=="v"||k=="V"){e.preventDefault();return variedadF(x.s?tbC.find(y=>y.s===0&&y.g===x.g&&y.r===x.r):x)}
  else if(k=="Delete"||k=="Backspace"){e.preventDefault();marca();ponF(x,"");x.i.value="";save();pintaCelda(x);x.i.value="";pintaFila(x);return totalesF()}
  else return;
  e.preventDefault();saltaF(g,r,s)}
 /* va a una fecha; si no está dibujada, corre la tabla */
 function saltaF(g,r,s){g=Math.max(MINW*7,Math.min(MAXW*7+6,g));if(tbC.some(x=>x.g===g))return enfoca(g,r,s);
  const w=Math.floor(g/7);TB.foco={g,r,s};irSem(w,g)}
-/* ventana al tocar Ejecutado: camas y variedades. En computador sale junto a la casilla; en celular, desde abajo */
+/* ventana al tocar Programado: camas y variedades. En computador sale junto a la casilla; en celular, desde abajo */
 function variedadF(x){const c=x.c,prev=$("cal");if(prev)prev.remove();const bg=el("div");bg.id="cal";bg.className="vpop";const box=el("div");bg.append(box);
  box.append(el("h3","Bloque "+x.bloque.replace("Bloque ","")+" · "+EST[x.k]+" · "+diaTxt(x.g-x.w*7,x.w)));
- const num=el("input");num.type="text";num.inputMode="numeric";num.autocomplete="off";num.ariaLabel="Camas ejecutadas";const ini=c.kE in S?S[c.kE]:(vP(c)||"");num.value=ini===0?"0":ini;
- num.oninput=()=>num.value=num.value.replace(/\D/g,"");const fc=el("label","Camas ejecutadas");fc.className="camas";fc.append(num);box.append(fc);
- if(vP(c)>0)box.append(Object.assign(el("p","Programado: "+vP(c)),{className:"prg"}));
+ const num=el("input");num.type="text";num.inputMode="numeric";num.autocomplete="off";num.ariaLabel="Camas programadas";num.value=vP(c)||camasF(c)||"";
+ num.oninput=()=>num.value=num.value.replace(/\D/g,"");const fc=el("label","Camas programadas");fc.className="camas";fc.append(num);box.append(fc);
  const now=(S[c.kV]||"").split(", ").filter(Boolean),checks=[];
  const opc=(t,v,on)=>{const l=el("label"),i=el("input");l.className="opc";i.type="checkbox";i.value=v;i.checked=on;l.append(i," "+t);box.append(l);return i};
  for(const v of c.opts)checks.push(opc(v,v,now.includes(v)));
  const o=el("input");o.type="text";o.placeholder="Otra (separe con comas)";o.value=now.filter(v=>!c.opts.includes(v)).join(", ");box.append(o);
  const rp=opc("Repetir la variedad en los días programados de la semana","rep",false);
- const volver=()=>{bg.remove();if(pcV){const y=tbC.find(y=>y.s===1&&y.g===x.g&&y.r===x.r);if(y)y.i.focus({preventScroll:true})}};
+ const volver=()=>{bg.remove();if(pcV){const y=tbC.find(y=>y.s===0&&y.g===x.g&&y.r===x.r);if(y)y.i.focus({preventScroll:true})}};
  const ok=el("button","Listo");ok.onclick=()=>{const l=[...checks.filter(i=>i.checked).map(i=>i.value),...o.value.split(",").map(s=>s.trim()).filter(Boolean)].join(", ");
-  marca();if(num.value!==String(ini))ponF(x,num.value===""?"":+num.value);else if(num.value!==""&&!(c.kE in S))ponF(x,+num.value);
+  marca();const n_=num.value===""?"":+num.value;if(String(n_)!==String(vP(c)||""))ponF(x,n_);
   if(l)S[c.kV]=l;else delete S[c.kV];
   if(rp.checked)tbC.filter(y=>y.s===1&&y.r===x.r&&y.w===x.w&&y.g!==x.g&&vP(y.c)>0).forEach(y=>{if(l)S[y.c.kV]=l;else delete S[y.c.kV]});save();refresh();volver()};
  const no=el("button","Cancelar");no.className="sec";no.onclick=volver;const f=el("div");f.className="acc";f.append(ok,no);box.append(f);
@@ -1676,7 +1679,7 @@ function vistaTablero(){
  const idx0=indiceF(week),todosB=bloquesF(),conP=n=>[0,1,2,3].some(k=>{for(let d=0;d<7;d++)if(vP(idx0(n,k,d))>0)return true;return false});
  const lista_=ordenar(todosB,x=>x).filter(n=>enVer(n)&&(!SOLO||imprime||conP(n)));TB.n=lista_.length;
  botonSolo(fila_,lista_.length,todosB.length);if(!pcV)fila_.prepend(fila_.querySelector(".solo"));
- boton(fila_,"? Ayuda","",()=>aviso(pcV?"← → moverse · Ctrl + ← → un día · Re Pág / Av Pág una semana · Inicio va a hoy · Enter baja · Espacio llena la casilla · clic en Ejec. o V: camas y variedad · Supr o Retroceso vacía la casilla · borde de rayas con color: la próxima · borde de puntos sin color: las siguientes según la frecuencia · rojo con !: atrasada · ↷: caía domingo":"Toque una casilla para escribir las camas. En «Ejec.» se abre camas y variedad. Borde de rayas con color: la próxima. Borde de puntos sin color: las siguientes según la frecuencia. Rojo con !: atrasada. ↷: caía domingo."),"bt");
+ boton(fila_,"? Ayuda","",()=>aviso(pcV?"← → moverse · Ctrl + ← → un día · Re Pág / Av Pág una semana · Inicio va a hoy · Enter baja · Espacio llena la casilla · clic en Prog. o V: camas y variedad · Supr o Retroceso vacía la casilla · borde de rayas con color: la próxima · borde de puntos sin color: las siguientes según la frecuencia · rojo con !: atrasada · ↷: caía domingo":"En «Prog.» se abren camas y variedad. En «Ejec.» escriba las camas hechas. Borde de rayas con color: la próxima. Borde de puntos sin color: las siguientes según la frecuencia. Rojo con !: atrasada. ↷: caía domingo."),"bt");
  const sems=[week];
  const an=pcV?{b:96,e:92,d:Math.max(52,Math.floor((wrap.clientWidth-96-92-2)/16))}:{b:46,e:74,d:47};
  const tb=el("table");tb.className="tfis";tb.style.width=an.b+an.e+sems.length*16*an.d+"px";
@@ -1700,9 +1703,9 @@ function vistaTablero(){
    dias.forEach(dd=>{const c=ix.get(dd.w)(nom,k,dd.d),base={c,k,r,g:dd.g,w:dd.w,bloque:nom};
     [0,1].forEach(s=>{const td=f1.insertCell();td.className=(s?"te":"tp d")+(dd.fes?" fes":"");const i=el("input");i.type="text";i.inputMode="numeric";i.enterKeyHint="next";i.autocomplete="off";
      i.ariaLabel=(s?"Ejecutado":"Programado")+" · "+EST[k]+" · "+nom+" · "+diaTxt(dd.d,dd.w);td.append(i);const x={...base,s,td,i};
-     if(s){x.vs=el("span");x.vs.className="ab";td.append(x.vs);if(!pcV)i.readOnly=true;td.onclick=()=>variedadF(x)}
+     if(!s){x.vs=el("span");x.vs.className="ab";td.append(x.vs);if(!pcV)i.readOnly=true;td.onclick=()=>variedadF(x)}
      i.onfocus=()=>{marca();setTimeout(()=>{if(document.activeElement===i){i.select();libre(x)}},0)};
-     if(!s)i.onclick=()=>{if(i.value==="")llenaF(x,true);else i.select()};
+     if(s)i.onclick=()=>{if(i.value==="")llenaF(x,true);else i.select()};
      i.oninput=()=>{const t=i.value.replace(/\D/g,"");if(t!==i.value)i.value=t;ponF(x,t===""?"":+t);save();x.td.style.background=s&&+t>0?TCL[k][0]:"";x.td.style.color=s&&+t>0?TCL[k][1]:"";const q=s?x:dd.cel.find(y=>y.s===1&&y.r===r);q.td.classList.toggle("atr",atrasada(q));totalesF()};
      i.onkeydown=ev=>teclaF(ev,x);i.onblur=()=>pintaFila(x);
      tbC.push(x);dd.cel.push(x)})});
@@ -1720,6 +1723,67 @@ function vistaTablero(){
  wrap.scrollLeft=izqDe(g);wrap.scrollTop=TB.y;TB.g=g0+wrap.scrollLeft/ancho;TB.sem=week;
  if(foco&&mismo&&(pcV||enF))enfoca(foco.g,foco.r,foco.s,true);
  wrap.onscroll=()=>{TB.g=g0+wrap.scrollLeft/ancho;TB.y=wrap.scrollTop};
+}
+/* ---- Trampeo y labores, y Aplicaciones: misma tabla que las estrategias, con botones ---- */
+let LV={x:null,y:0,k:""},LABP=null;
+function vistaLabores(){
+ const wrap=$("wrap");wrap.replaceChildren();cells=[];sumH=[];LABP=null;
+ if(week<MINW){wrap.append(Object.assign(el("p","La semana "+wk+" de "+year+" está fuera del plan."),{className:"nota"}));return}
+ const apl=cur==3,L_=(apl?APLI:["de","te","ti","ta","cr","la"]).map(id=>LID[id]),todosB=bloquesF(),hg=hoyG();
+ const info=new Map(todosB.map(b=>[b,L_.map(L=>Array.from({length:7},(_,d)=>celdaLab(b,L.id,week,d)))]));
+ const kGen=z=>z.k.split("|")[0],genProg=z=>!!z.c.gen&&progSemW(z.c.gen,week);
+ const conP=b=>info.get(b).some(f=>f.some(z=>progSemW(z.c,week)||genProg(z)));
+ const lista_=ordenar(todosB,x=>x).filter(b=>enVer(b)&&(!SOLO||imprime||conP(b)));
+ /* barra de acciones */
+ const bar=pcV?$("sub"):$("dias");bar.hidden=false;const fila_=el("div");fila_.className="tbar";bar.append(fila_);
+ boton(fila_,"Hoy","",()=>{LV.k="";const g=hoyG();irSem(Math.floor(g/7),Math.floor(g/7)*7)},"bt");
+ boton(fila_,"Ir a fecha","cal",calendar,"bt");
+ const cadaZ=f=>todosB.filter(enVer).forEach(b=>info.get(b).forEach((dd,i)=>dd.forEach((z,d)=>f(z,b,L_[i],d))));
+ if(week>MINW)boton(fila_,"Copiar semana anterior","",()=>{const src=week-1;marca();cadaZ((z,b,L,d)=>{const o=celdaLab(b,L.id,src,d);if(!o)return;ponP(z.c,isProgW(o.c,src));if(z.c.gen&&o.c.gen)ponP(z.c.gen,isProgW(o.c.gen,src))});save();render();toast("Programación copiada de la semana anterior",true)},"bt");
+ boton(fila_,"Borrar semana","er",()=>{$("cal")?.remove();const bg=el("div");bg.id="cal";const box=el("div");bg.append(box);box.append(el("h3","Borrar la semana "+wk),el("p","Solo en "+(apl?"Aplicaciones":"Trampeo y labores")+(verCfg().n?", en los bloques de "+verCfg().n:"")+"; las demás semanas no se tocan."));
+  const hacer=(f,msg)=>()=>{bg.remove();marca();cadaZ(f);save();render();toast(msg,true)};
+  boton(box,"Borrar programación","",hacer(z=>{ponSem(z.c,0);if(z.c.gen)ponSem(z.c.gen,0)},"Programación de la semana borrada"),"bt");
+  boton(box,"Borrar lo ejecutado","",hacer(z=>{delete S[z.k];if(z.c.gen)delete S[kGen(z)]},"Registros de la semana borrados"),"bt");
+  boton(box,"Cancelar","",()=>bg.remove(),"bt");bg.onclick=e=>{if(e.target==bg)bg.remove()};document.body.append(bg)},"bt");
+ if(!apl&&!virt(week))boton(fila_,"Plan sugerido","",()=>{marca();cadaZ(z=>{delete S[PK(z.c)];if(z.c.gen)delete S[PK(z.c.gen)]});save();render();toast("Plan sugerido de la semana "+wk,true)},"bt");
+ boton(fila_,"Deshacer","un",deshacer,"bt");
+ botonSolo(fila_,lista_.length,todosB.length);if(!pcV)fila_.prepend(fila_.querySelector(".solo"));
+ boton(fila_,"? Ayuda","",()=>aviso("«Prog.» pone o quita la labor en toda la semana. «Ejec.» marca el día en que se hizo. Borde de rayas con color: la próxima. Borde de puntos sin color: las siguientes según la frecuencia. Rojo con !: atrasada. ↷: caía domingo."+(apl?"":" Casilla rayada: trampeo sin especificar; toque el tipo que corresponda.")),"bt");
+ const an=pcV?{b:96,e:100,d:Math.max(52,Math.floor((wrap.clientWidth-96-100-2)/16))}:{b:46,e:74,d:47};
+ const tb=el("table");tb.className="tfis tlab";tb.style.width=an.b+an.e+16*an.d+"px";
+ const cg=el("colgroup");[an.b,an.e].concat(Array(16).fill(an.d)).forEach(w=>{const c=el("col");c.style.width=w+"px";cg.append(c)});tb.append(cg);
+ const th=tb.createTHead(),h1=th.insertRow(),h2=th.insertRow();
+ const thx=(r,t,cls,rs,cs)=>{const x=el("th",t);if(cls)x.className=cls;if(rs)x.rowSpan=rs;if(cs)x.colSpan=cs;r.append(x);return x};
+ {const b=thx(h1,pcV?"Bloque ⇅":"Blq. ⇅","fb ordB",2);b.append(el("small",pcV?nomOrd():ORD=="inc"?"incid.":"núm."));b.title="Tocar para ordenar por número de bloque o por incidencia";b.onclick=cambiaOrd}thx(h1,"Labor","fe",2).style.left=an.b+"px";
+ const enc=tablaDe(1,week).rows[2].c.filter(c=>/^(Lu|Ma|Mi|Ju|Vi|Sá|Do) /.test(c.v||"")),fes=[];
+ for(let d=0;d<7;d++){const g=week*7+d,f=monday(2026,52);f.setDate(f.getDate()+g);fes[d]=enc[d]&&bgOf(enc[d],1,week)!="#1F4E5F";
+  thx(h1,DN[d]+" "+f.getDate()+" "+f.toLocaleDateString("es-CO",{month:"short"}).replace(".",""),"d"+(fes[d]?" fes":"")+(g===hg?" hoy":""),0,2);thx(h2,"Prog.","d");thx(h2,"Ejec.","")}
+ thx(h1,"Semana","d sm",0,2);thx(h2,"Prog.","d");thx(h2,"Ejec.","");
+ const body=tb.createTBody(),pintas=[];
+ if(!lista_.length){const c=body.insertRow().insertCell();c.colSpan=18;c.textContent="No hay bloques con programación en la semana "+wk+".";c.className="vac"}
+ const cambia=f=>{marca();f();save();pintaLab()};
+ lista_.forEach(nom=>{L_.forEach((L,i)=>{const f1=body.insertRow();f1.className=i?"e1":"e1 nb1";
+  if(!i){const c=thx(f1,"","fb",L_.length);c.dataset.b=nom;c.append(el("b",nom.replace("Bloque ","")));c.append(el("small",camasBl(nom)+" camas"));incChip(c,nom,!pcV)}
+  const e=thx(f1,L.n,"fe");e.style.left=an.b+"px";e.style.borderLeftColor=L.c;
+  const dd=info.get(nom)[i];
+  dd.forEach((z,d)=>{[0,1].forEach(s=>{const td=f1.insertCell();td.className=(s?"te":"tp d")+(fes[d]?" fes":"");const b=el("button");b.type="button";b.className="lb";b.style.setProperty("--c",L.c);b.style.setProperty("--f",L.f);
+    b.ariaLabel=(s?"Ejecutado":"Programado")+" · "+L.n+" · "+nom+" · "+diaTxt(d);td.append(b);
+    b.onclick=()=>cambia(()=>{const c=z.c;
+     if(!s){const on=!progSemW(c,week);ponSem(c,on);if(on&&genProg(z))ponSem(c.gen,0)}
+     else if(S[z.k])delete S[z.k];
+     else{S[z.k]="✓";if(c.gen){if(genProg(z)){ponSem(c.gen,0);ponSem(c,1)}delete S[kGen(z)]}}});
+    pintas.push(()=>{const p=progSemW(z.c,week),h=s&&!!S[z.k],sin=!h&&(s?!!z.c.gen&&!!S[kGen(z)]:!p&&genProg(z));
+     b.className="lb"+(s?" ej":"")+(p?" pg":"")+(h?" ok":"")+(sin?" sinE":"");b.textContent=h||(!s&&p)?"✓":"";b.setAttribute("aria-pressed",s?h:!!p);
+     if(s){marcaToca(td,nom,L.id,week*7+d)}})})});
+  const sp=f1.insertCell(),se=f1.insertCell();sp.className="tp d sm";se.className="sm te_";
+  pintas.push(()=>{sp.textContent=progSemW(dd[0].c,week)?"✓":"";se.textContent=dd.some(z=>S[z.k])?"✓":""})})});
+ function pintaLab(){ULT=null;pintas.forEach(f=>f())}
+ LABP=pintaLab;wrap.append(tb);pintaLab();
+ const h=th.rows[0].offsetHeight;[...h2.cells].forEach(c=>c.style.top=h+"px");
+ if(imprime)return;
+ const clave=week+"|"+cur,mismo=LV.k==clave;
+ wrap.scrollLeft=mismo?LV.x:!pcV&&hg>=week*7&&hg<week*7+7?Math.max(0,hg-week*7-1)*2*an.d:0;wrap.scrollTop=mismo?LV.y:0;
+ LV={k:clave,x:wrap.scrollLeft,y:wrap.scrollTop};wrap.onscroll=()=>{LV.x=wrap.scrollLeft;LV.y=wrap.scrollTop};
 }
 /* ---- barra de herramientas ---- */
 /* programar la semana: un bloque por fila y una casilla por labor */
