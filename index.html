@@ -130,6 +130,7 @@ td input{color:var(--fg)}.pc tbody td{font-size:13px}.pc .cd.f4>.cp{margin:0}.im
 .carga .banda{color:#fff;font-weight:700;font-size:15px;border-radius:8px;padding:10px 12px;margin-bottom:8px}.carga .avisoT{background:#fdf0d5;border-radius:8px;padding:8px 10px;font-size:13px}
 /* rendimientos, avisos, inicio */
 .dt{background-image:linear-gradient(var(--dc),var(--dc))!important;outline:2px dashed var(--dk);outline-offset:-3px}
+.dp{outline:2px dotted var(--dk)!important;outline-offset:-3px}
 .dv{background-image:linear-gradient(#f6c9c6,#f6c9c6)!important;outline:3px solid #8f1414;outline-offset:-3px}
 td.dt,td.dv,button.dt,button.dv{position:relative}
 .dv::after{content:"!";position:absolute;top:0;right:3px;font:800 12px Montserrat,system-ui;color:#8f1414;pointer-events:none}
@@ -1563,7 +1564,7 @@ function vistaDia(){
  lista_.forEach(([b,zs])=>{const r=el("div");r.className="rw l"+(cur==3?" a3":"");nombre(r,b,zs);const tr3=el("div");tr3.className="k3";
   zs.forEach(z=>{const c=z.c,k=labor(c.ref),nom=c.lv?"Lavado":c.tt!=null?TT[c.tt][1]:cur==3?APL[k][1]:["Desh.","Tramp.","Creol."][k],t=el("button");t.ariaLabel=(c.lv?"Lavados":c.tt!=null?TT[c.tt][2]:cur==3?APL[k][2]:LABN[k])+" "+b;t.onclick=()=>aplicar([z],true);
    if(c.tt!=null){if(!c.tt)r.append(tr3);tr3.append(t)}else r.append(t);
-   pinta.push(()=>{const ok=!!S[K(c)],m=estadoDia(b,idLab(c),week*7+z.d),cl="k "+(ok?"ok":isProg(c)?(c.lv?"pL":c.tt!=null?"t"+c.tt:(cur==3?"a":"p")+k):"")+(m?m.t=="atr"?" dv":" dt"+(m.dom?" dom":""):"");if(m){t.style.setProperty("--dk",LID[idLab(c)].c);t.style.setProperty("--dc",LID[idLab(c)].f+"aa")}if(t.className==cl)return;t.className=cl;t.replaceChildren(...(ok?[ico("ok",13)]:[]),el("span",nom));t.setAttribute("aria-pressed",ok)})});
+   pinta.push(()=>{const ok=!!S[K(c)],m=estadoDia(b,idLab(c),week*7+z.d),cl="k "+(ok?"ok":isProg(c)?(c.lv?"pL":c.tt!=null?"t"+c.tt:(cur==3?"a":"p")+k):"")+(m?m.t=="atr"?" dv":m.t=="sig"?" dp":" dt"+(m.dom?" dom":""):"");if(m){t.style.setProperty("--dk",LID[idLab(c)].c);t.style.setProperty("--dc",LID[idLab(c)].f+"aa")}if(t.className==cl)return;t.className=cl;t.replaceChildren(...(ok?[ico("ok",13)]:[]),el("span",nom));t.setAttribute("aria-pressed",ok)})});
   const gen=(zs.find(z=>z.c.gen)||{c:{}}).c.gen,av=el("small");av.className="avT";
   if(gen){tr3.append(av);pinta.push(()=>{const gh=S[K(gen)],gp=isProg(gen);av.hidden=!(gh||gp);tr3.classList.toggle("sinE",!!(gh||gp));const x=(gh?"Hecho":"Programado")+" sin especificar: toque el tipo";if(av.textContent!=x)av.textContent=x})}
   caja.append(r)})}
@@ -1675,7 +1676,7 @@ function vistaTablero(){
  const idx0=indiceF(week),todosB=bloquesF(),conP=n=>[0,1,2,3].some(k=>{for(let d=0;d<7;d++)if(vP(idx0(n,k,d))>0)return true;return false});
  const lista_=ordenar(todosB,x=>x).filter(n=>enVer(n)&&(!SOLO||imprime||conP(n)));TB.n=lista_.length;
  botonSolo(fila_,lista_.length,todosB.length);if(!pcV)fila_.prepend(fila_.querySelector(".solo"));
- boton(fila_,"? Ayuda","",()=>aviso(pcV?"← → moverse · Ctrl + ← → un día · Re Pág / Av Pág una semana · Inicio va a hoy · Enter baja · Espacio llena la casilla · clic en Ejec. o V: camas y variedad · Supr o Retroceso vacía la casilla · borde punteado: toca · rojo con !: atrasada · ↷: caía domingo":"Toque una casilla para escribir las camas. En «Ejec.» se abre camas y variedad. Borde punteado: toca. Rojo con !: atrasada. ↷: caía domingo."),"bt");
+ boton(fila_,"? Ayuda","",()=>aviso(pcV?"← → moverse · Ctrl + ← → un día · Re Pág / Av Pág una semana · Inicio va a hoy · Enter baja · Espacio llena la casilla · clic en Ejec. o V: camas y variedad · Supr o Retroceso vacía la casilla · borde de rayas con color: la próxima · borde de puntos sin color: las siguientes según la frecuencia · rojo con !: atrasada · ↷: caía domingo":"Toque una casilla para escribir las camas. En «Ejec.» se abre camas y variedad. Borde de rayas con color: la próxima. Borde de puntos sin color: las siguientes según la frecuencia. Rojo con !: atrasada. ↷: caía domingo."),"bt");
  const sems=[week];
  const an=pcV?{b:96,e:92,d:Math.max(52,Math.floor((wrap.clientWidth-96-92-2)/16))}:{b:46,e:74,d:47};
  const tb=el("table");tb.className="tfis";tb.style.width=an.b+an.e+sems.length*16*an.d+"px";
@@ -1814,11 +1815,14 @@ function ultimas(){if(ULT)return ULT;ULT=new Map;const hg=hoyG(),pon=(b,id,g)=>{
 const domingo=g=>((g%7)+7)%7==6;
 /* próxima fecha: última + frecuencia; si cae domingo pasa al lunes */
 function proxima(b,id){const u=ultimas().get(b+"|"+id),n=intervalo(id,b);if(u===undefined||!n)return null;let p=u+Math.round(n),dom=domingo(p);if(dom)p++;return {u,n,p,dom}}
-function estadoDia(b,id,g){const x=proxima(b,id);if(!x)return null;const hg=hoyG();
- if(x.p<hg)return g===hg?{t:"atr",...x}:null;return g===x.p?{t:"toca",...x}:null}
+/* la próxima (o la atrasada, hoy) y las que siguen según la frecuencia, hasta el final de la semana siguiente; las siguientes suponen que se cumple la anterior */
+function estadoDia(b,id,g){const x=proxima(b,id);if(!x)return null;const hg=hoyG(),base=Math.max(x.p,hg);
+ if(g===base)return {t:x.p<hg?"atr":"toca",...x};
+ if(g<base||g>=(semHoy()+2)*7)return null;const n=Math.max(1,Math.round(x.n));let q=base;while(q<g){q+=n;if(domingo(q))q++}
+ return q===g?{t:"sig",...x}:null}
 const txtG=g=>DSEM[((g%7)+7)%7]+" "+fechaAbs(g);
-function marcaToca(td,b,id,g){const L=LID[id],m=estadoDia(b,id,g);td.classList.toggle("dt",!!m&&m.t=="toca");td.classList.toggle("dv",!!m&&m.t=="atr");td.classList.toggle("dom",!!m&&m.t=="toca"&&m.dom);
- if(m){td.style.setProperty("--dk",L.c);td.style.setProperty("--dc",L.f+"aa");td.dataset.tip=m.t=="atr"?L.n+": atrasada, tocaba el "+txtG(m.p):L.n+": toca este día (cada "+m.n+" días)"+(m.dom?". Caía domingo: pasa al lunes":"");if(!td.title||td.dataset.auto){td.title=td.dataset.tip;td.dataset.auto=1}}
+function marcaToca(td,b,id,g){const L=LID[id],m=estadoDia(b,id,g);td.classList.toggle("dt",!!m&&m.t=="toca");td.classList.toggle("dv",!!m&&m.t=="atr");td.classList.toggle("dp",!!m&&m.t=="sig");td.classList.toggle("dom",!!m&&m.t=="toca"&&m.dom);
+ if(m){td.style.setProperty("--dk",L.c);td.style.setProperty("--dc",L.f+"aa");td.dataset.tip=m.t=="sig"?L.n+": volvería a tocar este día (cada "+m.n+" días), si se cumple la anterior":m.t=="atr"?L.n+": atrasada, tocaba el "+txtG(m.p):L.n+": toca este día (cada "+m.n+" días)"+(m.dom?". Caía domingo: pasa al lunes":"");if(!td.title||td.dataset.auto){td.title=td.dataset.tip;td.dataset.auto=1}}
  else if(td.dataset.auto){td.title="";delete td.dataset.auto}}
 /* ---- responsables y filtro «Ver» ---- */
 const ROLES=[["jf","Jefe de finca"],["sa","Supervisor de área"],["mp","Supervisor MIPE"]];
