@@ -277,6 +277,12 @@ td[data-b] .inc,.nb .inc,#crono td .inc,#prog th .inc{display:block;width:max-co
 .blq label span{margin-right:4px;font-weight:600;color:var(--fg)}
 #cal tr.abre td{cursor:pointer}#cal tr.abre:hover td{background:#f1f1f7}
 #cal .calnav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#cal .calnav button{padding:10px 12px;font-size:13px}#cal .calnav button:disabled{opacity:.35;cursor:default}
+#inch .rsb .sg{margin:0;min-width:270px}#inch .rsb select{max-width:100%}.mv #inch .rsb .sg{flex-basis:100%}.mv #inch .rsb select,.mv #inch .rsb>.bt{flex:1 1 45%;min-width:0}
+.sv{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 70px;gap:10px;align-items:center;padding:11px 0;border-top:1px solid #ececf3;font-size:14px}.sv b{display:block;line-height:1.2}.sv small{color:var(--mu);font-size:12px}.sv em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.mv .sv{grid-template-columns:104px minmax(0,1fr) 54px;gap:6px;font-size:13px}
+.svb{position:relative;height:22px;background:#f4f4f8;border-radius:5px}.svb:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#9a9ab0}.svb i{position:absolute;top:3px;bottom:3px;border-radius:3px}
+.svgI .et{font-size:11.5px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+#inch .ihd button.iht{width:100%;border:0;background:none;text-align:left;font-family:inherit;color:inherit;padding:0;cursor:pointer}#inch .ihd button.iht:hover{background:#f3f3fa}
+#inch .fbr{display:flex;align-items:center;gap:10px;padding:8px 6px;font-weight:700;font-size:13.5px;cursor:pointer}#inch .fbr input,.selB .fbr input{width:18px;height:18px}.selB .fbr{display:flex;align-items:center;gap:10px;padding:8px 6px;font-weight:700;font-size:13.5px;cursor:pointer}.selB .ctl{display:flex;gap:8px;justify-content:flex-end}
 </style></head><body>
 <aside id="lado"></aside><header id="cab"></header><nav id="tabs"></nav><div id="dias"></div><div id="wrap"></div>
 <footer id="pie"><div id="sub"></div><div id="modos"></div></footer><div id="toast"></div>
@@ -819,17 +825,15 @@ function vistaResumen(){
  if(parteR=="ini")return vistaInicio();if(parteR=="pen")return vistaPend();if(parteR=="ren")return vistaRend();if(parteR=="rsp")return vistaResp();
  const wrap=$("wrap");wrap.replaceChildren();cells=[];
  if(week<MINW){const p=el("p","La semana "+wk+" de "+year+" está fuera del plan. El plan va de la semana 1 de 2026 a la última de 2027.");p.style.padding="0 12px";wrap.append(p);return}
- if(parteR=="cru"){const m0=modoR;modoR="sem";const d=datosResumen();modoR=m0;const r=el("div");r.id="resumen";cruce(r,d);wrap.append(r);return}
- if(parteR=="inc")return vistaIncidencia();
- if(parteR!="res"&&modoR=="fre")modoR="sem";
- const vistas=[["Un día","dia"],["Semana","sem"],...(parteR=="res"?[["Frecuencia","fre"]]:[])],cambiaV=v=>{modoR=v;render()};
- if(modoR=="fre"){const r=el("div");r.id="resumen";segmento(r,vistas,modoR,cambiaV);wrap.append(r);vistaFrecuencia(r);return}
+ if(parteR=="res")return vistaAnalisis();
+ if(parteR=="fre"){const r=el("div");r.id="resumen";wrap.append(r);vistaFrecuencia(r);return}
+ if(modoR=="fre")modoR="sem";
+ const vistas=[["Un día","dia"],["Semana","sem"]],cambiaV=v=>{modoR=v;render()};
  const d=datosResumen(),r=el("div");r.id="resumen";
- r.append(Object.assign(el("p",parteR=="res"?"Toque un bloque para ver sus conteos y las fechas de cada labor. El % es camas ejecutadas ÷ camas programadas.":"Toque un bloque del cronograma para ver su resumen a un lado. Toque una imagen para compartirla."),{className:"ayudaR"}));
+ r.append(Object.assign(el("p","Toque un bloque del cronograma para ver su resumen a un lado. Toque una imagen para compartirla."),{className:"ayudaR"}));
  segmento(r,vistas,modoR,cambiaV);
  {const av=avance();r.append(Object.assign(el("p",modoR=="dia"?"Un día: muestra solo lo programado y hecho el día que elija abajo.":av!==null?"Semana: suma lo programado y hecho de lunes a hoy ("+DLARGO[((av%7)+7)%7]+").":"Semana: suma lo programado y hecho de lunes a domingo."),{className:"ayudaR"}))}
  if(modoR=="dia"){const f=el("div");f.className="dy";["Lu","Ma","Mi","Ju","Vi","Sá","Do"].forEach((n,i)=>{const a=monday(year,wk);a.setDate(a.getDate()+i);const b=el("button",n);b.append(el("b",a.getDate()));if(i==diaR)b.className="on";b.onclick=()=>{diaR=i;render()};f.append(b)});r.append(f)}
- if(parteR=="res"){const dib=explorar(r,d);wrap.append(r);dib();return}
  cronoInteractivo(r);
  const suf=(modoR=="dia"?"dia"+(diaR+1)+"_":"")+"sem"+wk;
  [["Labores de trips","labores",[imagen(0,0,d),imagen(0,1,d)]],["Controles físicos","fisicos",[imagen(1,0,d),imagen(1,1,d)]],["Aplicaciones","aplicaciones",[imagen(2,0,d),imagen(2,1,d)]]].forEach(([tit,n,urls])=>{
@@ -837,62 +841,7 @@ function vistaResumen(){
   const h=el("div");h.className="tituloR";h.append(el("b",tit));boton(h,urls.length>1?"Compartir las 2":"Compartir imagen","comp",()=>enviar(urls.map((u,i)=>aArchivo(u,nombre(i)))),"bt pr");const c=el("div");c.className="cd";c.append(h);r.append(c);
   const f=el("div");f.className="imgs";urls.forEach((u,i)=>{const im=el("img");im.src=u;im.alt=tit;im.title="Toque para compartir esta imagen";im.onclick=()=>enviar([aArchivo(u,nombre(i))]);f.append(im)});c.append(f)});
  wrap.append(r)}
-/* ---- cruce de estrategias: conteo de individuos, incidencia y labores por bloque ---- */
-let rbX=null;const crS={k:"b",d:1};
-function cruceDatos(){const CW=new Map;todas().forEach(f=>{const s=semanaISO(f.fecha),k=s.a+"-"+s.s+"|"+f.bloque;let o=CW.get(k);if(!o)CW.set(k,o={t:0,l:0,n:0});o.t+=f.trips;o.l+=f.larvas;o.n++});
- const cnt=(b,n)=>{const q=semAnt(year,wk,n),o=CW.get(q.a+"-"+q.s+"|"+b);return o?{t:o.t/o.n,l:o.l/o.n,n:o.n}:null};
- const inc=(b,n)=>{const q=semAnt(year,wk,n+1);return incDe(q.a,q.s).get(b)??null};return {cnt,inc}}
 const flechaX=(v,a,pts,txt)=>{if(v==null||a==null)return null;const d=v-a,ig=Math.abs(d)<(pts?0.5:0.05),s=el("small",ig?" =":(d>0?" ▲ ":" ▼ ")+num(Math.abs(d)));s.className="fx "+(ig?"":d>0?"sube":"baja");s.title=ig?"Igual que "+txt:(d>0?"Subió ":"Bajó ")+num(Math.abs(d))+(pts?" puntos":"")+" frente a "+txt;return s};
-function cruce(r,d){
- const c=el("div");c.className="cd";c.id="cruce";r.append(c);
- const {cnt,inc}=cruceDatos(),q1=semAnt(year,wk,1),q2=semAnt(year,wk,2);
- const filas=d.filas.map(([nom,B])=>{const b=normB(nom),c0=cnt(b,0),c1=cnt(b,1),i0=inc(b,0),i1=inc(b,1),lab=B.h;return {nom,b,c0,c1,i0,i1,lab,hay:!!c0||i0!=null||lab.some(x=>x>0)}});
- const con=filas.filter(x=>x.hay);
- if(!rbX||!con.some(x=>x.nom==rbX))rbX=(con.find(x=>x.nom==rb)||con[0]||{}).nom||null;
- const h=el("div");h.className="tituloR";h.append(el("b","Cruce de estrategias · semana "+wk));c.append(h);
- c.append(Object.assign(el("p","Conteo de individuos de la semana "+wk+", incidencia del monitoreo de la semana "+q1.s+" ("+INCN[incCampo].toLowerCase()+") y labores hechas en la semana. Flecha roja: subió frente a la semana anterior. Verde: bajó. Toque un encabezado para ordenar y un bloque para ver su gráfica."),{className:"ayudaR"}));
- if(!con.length){c.append(vacioR("No hay conteos, monitoreos ni labores para esta semana."));return}
- const w=el("div");w.className="cxl";c.append(w);const t=el("table");w.append(t);
- const val={b:x=>x.nom,t:x=>x.c0?x.c0.t:-1,l:x=>x.c0?x.c0.l:-1,i:x=>x.i0??-1,x:x=>LF.reduce((a,i)=>a+x.lab[i],0)};
- const gr=el("div");gr.className="cxg";
- const pinta=()=>{t.replaceChildren();const hr=t.insertRow();
-  (pcV?[["Bloque","b"],["Trips por cama","t"],["Larvas por cama","l"],["Incidencia sem "+q1.s,"i"],["Labores hechas","x"]]:[["Bloque","b"],["Trips por cama","t"],["Larvas por cama","l"],["Incid. sem "+q1.s,"i"],["Labores","x"]]).forEach(([tx,k])=>{const th=el("th",tx+(crS.k==k?(crS.d>0?" ↑":" ↓"):""));th.tabIndex=0;th.title="Ordenar";
-   const o=()=>{crS.d=crS.k==k?-crS.d:(k=="b"?1:-1);crS.k=k;pinta()};th.onclick=o;th.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();o()}};hr.append(th)});
-  const f=val[crS.k],lst=con.slice().sort((a,b)=>{const A=f(a),B=f(b);return (typeof A=="string"?A.localeCompare(B,"es",{numeric:true}):A-B)*crS.d});
-  lst.forEach(x=>{const tr=t.insertRow();tr.tabIndex=0;if(x.nom==rbX)tr.className="on";
-   const ir_=()=>{rbX=x.nom;pinta();grafCruce(gr,x.nom);if(!pcV)gr.scrollIntoView({block:"nearest",behavior:"smooth"})};tr.onclick=ir_;tr.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();ir_()}};
-   tr.insertCell().textContent=x.nom.replace("Bloque ","B ");
-   ["t","l"].forEach(k=>{const td=tr.insertCell();if(!x.c0){td.textContent="—";td.className="nd";return}td.append(el("b",num(x.c0[k])));const a=flechaX(x.c0[k],x.c1?x.c1[k]:null,false,"la semana "+q1.s);if(a)td.append(a);if(k=="t")td.append(el("small",x.c0.n+(x.c0.n==1?" cama":" camas")))});
-   {const td=tr.insertCell();if(x.i0==null){td.textContent="—";td.className="nd"}else{const s=el("i",num(x.i0)+" %");s.className="inc "+tonoInc(x.i0);td.append(s);const a=flechaX(x.i0,x.i1,true,"la semana "+q2.s);if(a)td.append(a)}}
-   {const td=tr.insertCell();td.className="lb";LF.map((i,k)=>[k,i]).forEach(([k,i])=>{if(x.lab[i]>0){const p=el("span",TC[k][pcV?0:1]+" "+x.lab[i].toLocaleString("es-CO"));p.className="pl";p.style.background=TCL[k][0];p.style.color=TCL[k][1];p.title=x.lab[i]+" camas ejecutadas de "+TC[k][0].toLowerCase();td.append(p)}});
-    [0,1,2,7,8,9].forEach(i=>{if(x.lab[i]>0){const p=el("span",pcV?LAB[i]:LAB[i].slice(0,5)+".");p.className="pl n";p.title=LAB[i];td.append(p)}});if(!td.childNodes.length){td.textContent="Sin labores";td.classList.add("nd")}}})};
- pinta();
- const sin=filas.length-con.length;if(sin)w.append(Object.assign(el("p",sin+" bloques sin datos esta semana no se muestran."),{className:"nota"}));
- c.append(gr);requestAnimationFrame(()=>grafCruce(gr,rbX))}
-/* gráfica del bloque: 8 semanas de trips, larvas e incidencia, con las labores debajo */
-function grafCruce(cont,nom){cont.replaceChildren();if(!nom)return;
- const {cnt,inc}=cruceDatos(),b=normB(nom),N=8,S8=[];
- const EV={};ejecuciones(nom).forEach(e=>{const s=semanaISO(e.f),k=s.a+"-"+s.s;(EV[k]=EV[k]||[0,0,0,0])[e.t]+=e.camas});
- for(let n=N-1;n>=0;n--){const q=semAnt(year,wk,n),c0=cnt(b,n);S8.push({q,t:c0?c0.t:null,l:c0?c0.l:null,n:c0?c0.n:0,i:inc(b,n),qi:semAnt(year,wk,n+1),e:EV[q.a+"-"+q.s]||[0,0,0,0]})}
- const cab=el("div");cab.className="cxh";cab.append(el("b",nom),el("small"," · semanas "+S8[0].q.s+" a "+S8[N-1].q.s));cont.append(cab);
- if(!S8.some(x=>x.t!=null||x.i!=null||x.e.some(v=>v))){cont.append(vacioR("Este bloque no tiene conteos, monitoreos ni labores en las últimas 8 semanas."));return}
- const ley=el("div");ley.className="cxley";[[CT,"Trips por cama",""],[CL,"Larvas por cama",""],["#878787","Incidencia % (eje derecho)","g"]].forEach(([co,tx,g])=>{const s=el("span"),i=el("i");i.style.borderTopColor=co;if(g)i.className="g";s.append(i,tx);ley.append(s)});cont.append(ley);
- const cnv=el("canvas");cont.append(cnv);const W=Math.max(300,cont.clientWidth||600),H=pcV?297:267,k=window.devicePixelRatio||1;cnv.width=W*k;cnv.height=H*k;cnv.style.width=W+"px";cnv.style.height=H+"px";
- const x=cnv.getContext("2d");x.scale(k,k);x.font="11px Montserrat,system-ui,sans-serif";
- const izq=56,der=58,arr=12,ab=101,max=Math.max(1,...S8.flatMap(s=>[s.t,s.l]).filter(v=>v!=null));
- let paso=Math.pow(10,Math.floor(Math.log10(max/4)));[1,2,5,10].some(f=>{if(max/(paso*f)<=5){paso*=f;return true}});const tope=Math.ceil(max/paso)*paso;
- const px=i=>izq+(W-izq-der)*(i+.5)/N,py=v=>arr+(H-arr-ab)*(1-v/tope),pi=v=>arr+(H-arr-ab)*(1-v/100),FR=ORDEN,fy=i=>H-ab+30+i*17;
- x.textBaseline="middle";x.textAlign="right";
- for(let v=0;v<=tope+1e-9;v+=paso){x.strokeStyle="#e4e4ec";x.lineWidth=1;x.beginPath();x.moveTo(izq,py(v));x.lineTo(W-der,py(v));x.stroke();x.fillStyle="#66667a";x.fillText(num(v),izq-6,py(v))}
- x.textAlign="left";[0,50,100].forEach(v=>{x.fillStyle="#878787";x.fillText(v+"%",W-der+6,pi(v))});
- x.textAlign="center";S8.forEach((s,i)=>{x.fillStyle=i==N-1?"#2b2c3a":"#66667a";x.font=(i==N-1?"600 ":"")+"11px Montserrat,system-ui,sans-serif";x.fillText(s.q.s,px(i),H-ab+12)});x.font="600 11px Montserrat,system-ui,sans-serif";x.fillStyle="#4a4a66";x.textAlign="right";x.fillText("Semana",izq-6,H-ab+12);
- {const mid=(arr+H-ab)/2;x.textAlign="center";x.save();x.translate(12,mid);x.rotate(-Math.PI/2);x.fillText("Trips y larvas por cama",0,0);x.restore();x.save();x.translate(W-10,mid);x.rotate(Math.PI/2);x.fillStyle="#6a6a7a";x.fillText("Incidencia (%)",0,0);x.restore()}x.font="11px Montserrat,system-ui,sans-serif";
- FR.forEach((t,j)=>{x.fillStyle=TC[t][2];x.textAlign="right";x.fillText(TC[t][1],izq-6,fy(j));x.strokeStyle="#eceef3";x.beginPath();x.moveTo(izq,fy(j));x.lineTo(W-der,fy(j));x.stroke()});
- S8.forEach((s,i)=>FR.forEach((t,j)=>{const v=s.e[t];if(!v)return;const X=px(i),bw=Math.min(30,(W-izq-der)/N-4);x.fillStyle=TC[t][2];x.beginPath();x.roundRect?x.roundRect(X-bw/2,fy(j)-6,bw,12,3):x.rect(X-bw/2,fy(j)-6,bw,12);x.fill();x.fillStyle="#fff";x.textAlign="center";x.font="600 10px Montserrat,system-ui,sans-serif";x.fillText(v,X,fy(j)+.5);x.font="11px Montserrat,system-ui,sans-serif"}));
- const linea=(campo,color,esc,guion)=>{x.strokeStyle=x.fillStyle=color;x.lineWidth=2.5;x.setLineDash(guion?[5,4]:[]);x.beginPath();let on=false;S8.forEach((s,i)=>{const v=s[campo];if(v==null){on=false;return}on?x.lineTo(px(i),esc(v)):x.moveTo(px(i),esc(v));on=true});x.stroke();x.setLineDash([]);S8.forEach((s,i)=>{const v=s[campo];if(v==null)return;x.beginPath();x.arc(px(i),esc(v),4,0,7);x.fill()})};
- linea("i","#9a9aa6",pi,true);linea("l",CL,py);linea("t",CT,py);
- flotante(cnv,S8.map((s,i)=>({X:px(i),t:"Semana "+s.q.s,f:[[CT,"Trips por cama",s.t==null?"sin conteo":num(s.t)+" · "+s.n+(s.n==1?" cama":" camas")],[CL,"Larvas por cama",s.l==null?"sin conteo":num(s.l)],["#878787","Incidencia",s.i==null?"sin monitoreo":num(s.i)+" % (monitoreo sem "+s.qi.s+")"],...FR.filter(t=>s.e[t]).map(t=>[TC[t][2],TC[t][0],s.e[t]+" camas"])]})),(W-izq-der)/N/2);
- cont.append(Object.assign(el("p","En cada semana, la incidencia es la del monitoreo de la semana anterior. Abajo, camas ejecutadas de cada labor. Pase el mouse o toque la gráfica para ver los datos."),{className:"ayudaR"}))}
 /* ---- frecuencia: semanas en columnas; veces, % de camas, fechas y promedio de días ---- */
 const frec={est:"",vacios:false},ORDEN=[1,2,0,3];
 /* recorre todas las semanas con datos, también las que llevan @n */
@@ -934,120 +883,8 @@ const isoD=d=>d.getFullYear()+"-"+dos(d.getMonth()+1)+"-"+dos(d.getDate());
 function ejecuciones(nom){const out=[];
  rango(primeraSem(),ultimaSem()).forEach(s=>recFis(s,(n,k,x,t,v)=>{if(t!="eje"||v<=0)return;const d=monday(2026,52);d.setDate(d.getDate()+s*7+x);out.push({t:k,f:isoD(d),camas:v})},nom));
  return out.sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:a.t-b.t)}
-function explorar(r,d){
- const c=el("div");c.className="cd";c.id="explora";r.append(c);
- const conDatos=n=>todas().some(f=>f.bloque==normB(n))||MON.some(x=>x.b==normB(n))||ejecuciones(n).length>0;
- if(!rb||!d.filas.some(f=>f[0]==rb))rb=(d.filas.find(f=>conDatos(f[0]))||d.filas[0]||[null])[0];
- verS.v=verS.v||"ten";if(verS.r===undefined)verS.r=31;
- let gr=null;
- const llenar=()=>{c.replaceChildren();
-  const h=el("div");h.className="tituloR";h.append(el("b","Correlación por bloque"));c.append(h);
-  const g=el("div");g.className="exg";c.append(g);
-  const lw=el("div");lw.className="exlw";g.append(lw);const l=el("div");l.className="exl";lw.append(l);const t=el("table");l.append(t);
-  const hr=t.insertRow();[["Bloque",""],["Sopl.",TC[1][2]],["Asp.",TC[2][2]],["Sac.",TC[0][2]],["Fog.",TC[3][2]]].forEach(([x,cl])=>{const th=el("th",x);if(cl)th.style.boxShadow="inset 0 -3px 0 "+cl;hr.append(th)});
-  d.filas.forEach(([n,b])=>{const tr=t.insertRow();tr.tabIndex=0;if(n==rb)tr.className="on";
-   const ir_=()=>{rb=n;llenar();dibujar();if(!pcV)c.querySelector(".exd").scrollIntoView({block:"start",behavior:"smooth"})};tr.onclick=ir_;tr.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();ir_()}};
-   {const td=tr.insertCell();td.textContent=n.replace("Bloque ","");incChip(td,n,true)}
-   [3,4,5,6].forEach(i=>{const v=pct(b.h[i],b.p[i]),x=tr.insertCell();const uu=b.u[i]<=-1e9?"":fechaRel(b.u[i]),ex=v===null&&b.h[i]>0;x.style.background=ex?"#d3ead0":tonoR(v);x.title=ex?b.h[i]+" camas hechas sin programar":v===null?"Sin programación":b.h[i]+" de "+b.p[i]+" camas ejecutadas";if(v===null&&!ex){if(uu){x.append(el("small",uu));x.title="Sin programación esta semana · última vez: "+uu}}else x.append(el("b",ex?"✓":v+"%"),el("small",uu))})});
-  const der=el("div");der.className="exd";g.append(der);
-  if(!rb){der.append(vacioR("No hay bloques en este plan."));return}
-  /* bloque elegido: flechas, selector en celular y datos del catálogo */
-  const noms=d.filas.map(f=>f[0]),ix=noms.indexOf(rb),cambia=n=>{rb=n;llenar();dibujar()};
-  const cab=el("div");cab.className="exc";der.append(cab);
-  boton(cab,"","izq",()=>cambia(noms[(ix-1+noms.length)%noms.length]),"fl").ariaLabel="Bloque anterior";
-  if(pcV)cab.append(el("h3",rb));else{const s=el("select");s.ariaLabel="Bloque";noms.forEach(n=>{const o=el("option",n);o.value=n;s.append(o)});s.value=rb;s.onchange=()=>cambia(s.value);cab.append(s)}
-  boton(cab,"","der",()=>cambia(noms[(ix+1)%noms.length]),"fl").ariaLabel="Bloque siguiente";incChip(cab,rb);
-  const info=CAT&&CAT.bloques.find(b=>b.bloque==normB(rb));if(info)cab.append(Object.assign(el("small",(info.variedades.join(", ")||"Sin variedades")+" · "+info.camas+" camas"),{className:"exi"}));
-  segmento(der,[["Tendencia","ten"],["¿Sirvió?","sir"],["Semanas","sem"]],verS.v,v=>{verS.v=v;llenar();dibujar()});
-  if(MON.length&&verS.v!="sir"){const l=el("label","Ver");l.className="cp exm";const s=el("select");[["","Conteos: trips y larvas por cama"],...Object.entries(MONL).map(([k,t])=>[k,"Monitoreo: "+t])].forEach(([v,t])=>{const o=el("option",t);o.value=v;s.append(o)});s.value=verS.m||"";s.onchange=()=>{verS.m=s.value;llenar();dibujar()};l.append(s);der.append(l)}
-  if(verS.v=="ten"){
-   const pe=el("div");pe.className="expe";der.append(pe);
-   [["2 semanas",14],["1 mes",31],["Todo",0]].forEach(([tx,v])=>{const b=el("button",tx);b.type="button";if(verS.r==v)b.className="on";b.onclick=()=>{verS.r=v;llenar();dibujar()};pe.append(b)});
-   const ley=el("div");ley.className="leyenda";der.append(ley);
-   const tg=(txt,color,on,f,cuadro)=>{const b=el("button");b.type="button";if(!on)b.className="off";b.style.borderColor=color;const i=el("i");i.style.background=color;if(cuadro)i.style.borderRadius="2px";b.append(i,txt);b.onclick=()=>{f();llenar();dibujar()};b.title="Mostrar u ocultar";ley.append(b)};
-   if(verS.m)tg(MONL[verS.m],CT,1,()=>{});else{tg("Trips",CT,verS.t,()=>verS.t^=1);tg("Larvas",CL,verS.l,()=>verS.l^=1)}
-   ORDEN.forEach(k=>tg(TC[k][0],TC[k][2],verS.e[k],()=>verS.e[k]^=1,true));
-   gr=el("div");gr.className="graf";der.append(gr);
-   der.append(Object.assign(el("p",(verS.m?"Línea: promedio de las variedades monitoreadas ese día.":"Línea: promedio por cama en cada conteo.")+" Cuadritos de abajo: días en que se hizo cada labor. Pase el mouse o toque la gráfica para ver los datos."),{className:"ayudaR"}))}
-  else if(verS.v=="sir"){gr=el("div");gr.className="exs";der.append(gr);
-   der.append(Object.assign(el("p","Para cada labor se compara el conteo más cercano antes (hasta 10 días) con el más cercano después. Verde: bajaron los trips. Rojo: subieron."),{className:"ayudaR"}))}
-  else{gr=el("div");gr.className="exw";der.append(gr);
-   der.append(Object.assign(el("p",(verS.m?"Promedio del monitoreo":"Promedio de trips por cama")+" en cada semana. Verde: bajó frente a la semana anterior. Rojo: subió. Gris: casi igual o sin comparación."),{className:"ayudaR"}))}
- };
- const dibujar=()=>{if(!gr)return;if(verS.v=="ten")graficaCorr(gr,rb,pcV?340:300);else if(verS.v=="sir")sirvio(gr,rb);else semanasB(gr,rb)};
- llenar();return dibujar}
 const vacioR=t=>Object.assign(el("p",t),{className:"vacio"});
 const promA=a=>a.reduce((s,x)=>s+x,0)/a.length;
-/* datos del bloque: conteos (trips y larvas) o el índice de monitoreo elegido */
-function datosB(nom,soloConteos){const b=normB(nom),m=soloConteos?"":verS.m;
- return m?MON.filter(x=>x.b==b&&x[m]!==null).map(x=>({fecha:x.f,v:x[m],l:null})):todas().filter(f=>f.bloque==b).map(f=>({fecha:f.fecha,v:f.trips,l:f.larvas}))}
-/* ¿Sirvió cada labor? conteo antes → después */
-function sirvio(cont,nom){cont.replaceChildren();
- const g={};datosB(nom,true).forEach(x=>(g[x.fecha]=g[x.fecha]||[]).push(x));const fs=Object.keys(g).sort();
- const ev=ejecuciones(nom).slice().reverse();
- if(!ev.length){cont.append(vacioR("Este bloque no tiene labores registradas."));return}
- const dif=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
- let n=0,baja=0;
- const filas=ev.map(e=>{const a=fs.filter(f=>f<e.f&&dif(f,e.f)<=10).pop(),z=fs.find(f=>f>e.f&&dif(e.f,f)<=10);
-  const r={e,a,z};if(a){r.A=promA(g[a].map(x=>x.v));r.LA=promA(g[a].map(x=>x.l))}if(z){r.Z=promA(g[z].map(x=>x.v));r.LZ=promA(g[z].map(x=>x.l))}
-  if(a&&z){n++;if(r.Z<r.A)baja++}return r});
- cont.append(Object.assign(el("p",n?"De "+n+(n==1?" labor":" labores")+" con conteo antes y después, en "+baja+" bajaron los trips.":"Ninguna labor tiene conteos antes y después (dentro de 10 días)."),{className:"exr"}));
- filas.forEach(({e,a,z,A,Z,LA,LZ})=>{const row=el("div");row.className="exf";
-  const t=el("div"),sq=el("i");sq.style.background=TC[e.t][2];t.append(sq,el("b",TC[e.t][0]+" "+fcorta(e.f).slice(0,5)),el("br"),el("small",e.camas+" camas"));row.append(t);
-  const mid=el("div");mid.className="exb";const bad=el("span");bad.className="exq";
-  if(a&&z){const p=A?Math.round((Z-A)/A*100):(Z?null:0),cls=Z<A?"baja":Z>A?"sube":"";
-   const bar=el("div"),f=el("div");bar.className="exbar";f.style.width=Math.max(3,Math.max(A,Z)?Z/Math.max(A,Z)*100:0)+"%";f.style.background=Z<A?"#97C459":Z>A?"#F09595":"#c9cdd8";bar.append(f);
-   mid.append(el("span",num(A)),bar,el("span",num(Z)),el("small","Conteos "+fcorta(a).slice(0,5)+" → "+fcorta(z).slice(0,5)+" · larvas "+num(LA)+" → "+num(LZ)));
-   bad.textContent=p===null?"subió":(p>0?"+":"")+p+"%";if(cls)bad.classList.add(cls)}
-  else{mid.append(el("small",!a&&!z?"Sin conteos cerca de esta fecha":!a?"Sin conteo antes (después: "+num(Z)+")":"Sin conteo después (antes: "+num(A)+")"));bad.textContent="—"}
-  row.append(mid,bad);cont.append(row)})}
-/* resumen por semana */
-function semanasB(cont,nom){cont.replaceChildren();
- const W={},k_=f=>{const s=semanaISO(f);return s.a+"-"+dos(s.s)},w_=k=>W[k]=W[k]||{v:[],ev:[]};
- datosB(nom).forEach(x=>w_(k_(x.fecha)).v.push(x.v));ejecuciones(nom).forEach(e=>w_(k_(e.f)).ev.push(e));
- const ks=Object.keys(W).sort();if(!ks.length){cont.append(vacioR("Este bloque aún no tiene conteos ni labores."));return}
- const ms=ks.map(k=>W[k].v.length?promA(W[k].v):null),max=Math.max(1,...ms.filter(m=>m!==null));
- const fila=el("div");fila.className="exw2";cont.append(fila);let prev=null;
- ks.forEach((k,i)=>{const w=W[k],m=ms[i],col=el("div");col.className="exwc";
-  let cls="gris";if(m!==null&&prev!==null){const ch=prev?(m-prev)/prev:(m?1:0);cls=ch<-.1?"baja":ch>.1?"sube":"gris"}
-  const bw=el("div"),bar=el("div");bw.className="exwb";bar.className="exwbar "+cls;bar.style.height=(m===null?0:Math.max(3,m/max*100))+"%";bw.append(bar);
-  const por=ORDEN.map(t=>{const e=w.ev.filter(x=>x.t==t);return e.length?TC[t][1]+" "+e.length:""}).filter(Boolean),cam=w.ev.reduce((s,e)=>s+e.camas,0);
-  col.append(el("b",m===null?"—":num(m)),bw,el("span","Sem "+(+k.slice(5))),el("small",por.join(" · ")||"Sin labores"),el("small",cam?cam.toLocaleString("es-CO")+" camas":" "));
-  col.title="Semana "+(+k.slice(5))+" de "+k.slice(0,4)+(m===null?" · sin conteos":" · "+w.v.length+" registros, promedio "+num(m))+(cam?" · "+cam+" camas en labores":"");
-  if(m!==null)prev=m;fila.append(col)});
- requestAnimationFrame(()=>cont.scrollLeft=cont.scrollWidth)}
-/* tendencia: línea de conteos arriba y labores en franjas abajo */
-function graficaCorr(cont,nom,H){
- cont.replaceChildren();
- H+=16;const mon=verS.m,f0=datosB(nom),e0=ejecuciones(nom);
- if(!f0.length&&!e0.length){cont.append(vacioR(mon?"Este bloque aún no tiene monitoreos ni actividades registradas.":"Este bloque aún no tiene conteos ni actividades registradas."));return}
- const dia=f=>{const [y,m,d]=f.split("-").map(Number);return Date.UTC(y,m-1,d)/864e5};
- const ult=[...f0.map(x=>x.fecha),...e0.map(e=>e.f)].reduce((a,b)=>a>b?a:b),desde=verS.r?dia(ult)-verS.r+1:-Infinity;
- const filas=f0.filter(x=>dia(x.fecha)>=desde),ev=e0.filter(e=>dia(e.f)>=desde&&verS.e[e.t]);
- const grupo=campo=>{const g={};filas.forEach(f=>{if(f[campo]!==null)(g[f.fecha]=g[f.fecha]||[]).push(f[campo])});const r={};for(const k in g){const v=g[k],n=v.length,m=promA(v);r[k]={m,n,de:n>1?Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(n-1)):0}}return r};
- const series=[];if(mon)series.push({nom:MONL[mon],color:CT,d:grupo("v")});else{if(verS.t)series.push({nom:"Trips",color:CT,d:grupo("v")});if(verS.l)series.push({nom:"Larvas",color:CL,d:grupo("l")})}
- const fechas=[...new Set([...series.flatMap(s=>Object.keys(s.d)),...ev.map(e=>e.f)])];
- if(!fechas.length){cont.append(vacioR(verS.r?"Sin datos en este periodo. Pruebe con «Todo».":"Active alguna serie en la leyenda."));return}
- const ds=fechas.map(dia),d0=(verS.r?desde:Math.min(...ds))-1,d1=dia(ult)+1,nd=d1-d0;
- const cnv=el("canvas");cont.append(cnv);
- const W=Math.max(cont.clientWidth||320,nd*(verS.r?12:24)+60),k=window.devicePixelRatio||1;cnv.width=W*k;cnv.height=H*k;cnv.style.width=W+"px";cnv.style.height=H+"px";
- const x=cnv.getContext("2d");x.scale(k,k);x.font="11px Montserrat,system-ui,sans-serif";
- const max=Math.max(1,...series.flatMap(s=>Object.values(s.d).map(p=>p.m)));
- let paso=Math.pow(10,Math.floor(Math.log10(max/4)));[1,2,5,10].some(f=>{if(max/(paso*f)<=5){paso*=f;return true}});
- const FR=ORDEN,fy=i=>H-66+i*16,tope=Math.ceil(max/paso)*paso,izq=46,der=12,arr=14,ab=92,px=d=>izq+(W-izq-der)*(d-d0)/nd,py=v=>arr+(H-arr-ab)*(1-v/tope);
- x.textBaseline="middle";for(let v=0;v<=tope+1e-9;v+=paso){x.strokeStyle="#e4e4ec";x.lineWidth=1;x.beginPath();x.moveTo(izq,py(v));x.lineTo(W-der,py(v));x.stroke()}
- const cada=Math.max(1,Math.ceil(40/((W-izq-der)/nd)));x.textAlign="center";
- for(let d=d0+1;d<d1;d++){if((d1-1-d)%cada)continue;const f=new Date(d*864e5);x.fillStyle="#66667a";x.fillText(dos(f.getUTCDate())+"/"+dos(f.getUTCMonth()+1),px(d),H-ab+14);x.strokeStyle="#c5cdd4";x.beginPath();x.moveTo(px(d),H-ab);x.lineTo(px(d),H-ab+4);x.stroke()}
- /* franjas de labores */
- FR.forEach((t,i)=>{x.strokeStyle="#eceef3";x.beginPath();x.moveTo(izq,fy(i)+8);x.lineTo(W-der,fy(i)+8);x.stroke()});
- ev.forEach(e=>{const X=px(dia(e.f)),Y=fy(FR.indexOf(e.t));x.fillStyle=TC[e.t][2];x.beginPath();x.roundRect?x.roundRect(X-5,Y-5,10,10,2):x.rect(X-5,Y-5,10,10);x.fill()});
- /* conteos: promedio por fecha */
- series.forEach((s,n)=>{const dx=(n-(series.length-1)/2)*4,ks=Object.keys(s.d).sort();x.strokeStyle=x.fillStyle=s.color;x.lineWidth=2.5;x.beginPath();
-  ks.forEach((f,i)=>{const p=s.d[f];i?x.lineTo(px(dia(f))+dx,py(p.m)):x.moveTo(px(dia(f))+dx,py(p.m))});x.stroke();
-  ks.forEach(f=>{const p=s.d[f];x.beginPath();x.arc(px(dia(f))+dx,py(p.m),4,0,7);x.fill()})});
- {const tk=[];for(let v=0;v<=tope+1e-9;v+=paso)tk.push([v,py(v)]);ejeFijo(cnv,izq,H,tk,FR.map((t,i)=>[TC[t][0].slice(0,4)+".",fy(i),TC[t][2]]))}
- flotante(cnv,fechas.slice().sort().map(f=>({X:px(dia(f)),t:fcorta(f),f:[...series.filter(s=>s.d[f]).map(s=>{const p=s.d[f];return [s.color,s.nom,"prom. "+num(p.m)+" ± "+num(p.de)+" · "+p.n+(mon?(p.n==1?" registro":" registros"):(p.n==1?" cama":" camas"))]}),...ev.filter(e=>e.f==f).map(e=>[TC[e.t][2],TC[e.t][0],e.camas+" camas ejecutadas"])]})).filter(c=>c.f.length),Math.max(14,(W-izq-der)/nd*.6));
- requestAnimationFrame(()=>{let p=cnv.parentElement;while(p&&p!==document.body&&p.scrollWidth<=p.clientWidth+1)p=p.parentElement;if(p&&p!==document.body)p.scrollLeft=p.scrollWidth})}
 /* ---- cronograma interactivo (pestaña Resúmenes WhatsApp) ---- */
 function fisSemana(){const M=new Map,B=new Map;
  tablaDe(1,week).rows.forEach(r=>{const a=r.c[0].v;if(typeof a!="string"||!a.startsWith("Bloque "))return;M.set(a,Array.from({length:28},()=>[0,0]));const cb=r.c.find(c=>/^B\d+$/.test(c.ref));B.set(a,cb?+value(1,cb.ref)||0:0)});
@@ -1158,7 +995,7 @@ function botonSolo(caja,n,t){const b=boton(caja,(SOLO?"✓ ":"")+"Solo con progr
 const semAnt=(y,w,n=1)=>{const a=monday(y,w);a.setDate(a.getDate()-7*n);return semanaISO(isoD(a))};
 function incChip(caja,nom,corto){const q=semAnt(year,wk),v=incDe(q.a,q.s).get(normB(nom)),s=el("i",v==null?"ⓘ":(corto?"":"Trips ")+num(v)+" %");s.className="inc "+(v==null?"nd":tonoInc(v));
  s.title=v==null?"Ver el bloque":INCN[incCampo]+" · monitoreo de la semana "+q.s+" (anterior a la "+wk+"): "+num(v)+" % (promedio ponderado por longitud de cama)";s.onclick=e=>{e.stopPropagation();e.preventDefault();popBloque("Bloque "+nom.replace("Bloque ",""),s,true)};caja.append(s);return s}
-function cambiarInc(v){incCampo=v;try{localStorage.setItem("trips-plan-inc",v)}catch(e){}render()}
+function cambiarInc(v){incCampo=v;rs.t="";try{localStorage.setItem("trips-plan-inc",v)}catch(e){}render()}
 /* ---- conteo e incidencia: un bloque en una sola pantalla ---- */
 const TIH=[["inc","Trips adultos","%"],["dano","Daño por trips","%"],["area","Trips o daño","%"],["bot","Trips por botón",""],["lpa","Larvas por adulto",""]],ih={t:"inc",b:"",oc:{},todoV:false,todoB:false,cmp:[],w:null,fin:null,med:"trips",datos:false};
 const HC=["#2a78d6","#eb6834","#1baf7a"],esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1170,108 +1007,151 @@ const techo=max=>{let p=Math.pow(10,Math.floor(Math.log10(max/4)));[1,2,5,10].so
 function puestas(l){l.sort((a,b)=>a.y-b.y);for(let i=1;i<l.length;i++)if(l[i].y-l[i-1].y<14)l[i].y=l[i-1].y+14;return l}
 /* si sobra muy poco, la gráfica se ajusta al ancho; si sobra mucho, se desliza y abre en lo más reciente */
 function encaja(c){const d=c.scrollWidth-c.clientWidth,v=c.querySelector("svg");if(v&&d>0&&d<60){v.style.width="100%";v.style.height="auto"}else c.scrollLeft=c.scrollWidth}
-function selBloque(B,incB){const prev=$("cal");if(prev)prev.remove();const bg=el("div");bg.id="cal";const box=el("div");box.className="selB";bg.append(box);bg.onclick=e=>{if(e.target===bg){bg.remove();vistaIncidencia()}};
- const q=el("input");q.type="search";q.placeholder="Buscar bloque…";q.ariaLabel="Buscar bloque";const lista=el("div");lista.className="lb";
- const nota=el("p",B.length+" bloques, de mayor a menor incidencia. Toque el nombre para verlo; marque casillas para comparar hasta 3.");nota.className="ihn";
- const max=Math.max(1,...incB.values());
- const pinta=()=>{lista.replaceChildren();const t=q.value.trim().toUpperCase();
-  B.slice().sort((a,b)=>(incB.get(b)??-1)-(incB.get(a)??-1)).filter(b=>!t||b.includes(t)).forEach(b=>{const v=incB.get(b),f=el("div"),c=el("input"),n=el("button",b),ba=el("span"),r=el("i");f.className="fb_"+(b==ih.b?" on":"");
-   c.type="checkbox";c.checked=b==ih.b||ih.cmp.includes(b);c.disabled=b==ih.b||(!c.checked&&ih.cmp.length>=2);c.ariaLabel="Comparar bloque "+b;c.onchange=()=>{ih.cmp=c.checked?[...ih.cmp,b]:ih.cmp.filter(x=>x!=b);pinta()};
-   n.type="button";n.onclick=()=>{ih.b=b;ih.cmp=ih.cmp.filter(x=>x!=b);bg.remove();vistaIncidencia()};ba.className="ihb";r.style.width=(v===undefined?0:100*v/max)+"%";r.style.background="#54518a";ba.append(r);
-   const e=el("em",v===undefined?"—":num(v)+" %");if(v!==undefined)e.className="inc "+tonoInc(v);f.append(c,n,ba,e);lista.append(f)})};
- q.oninput=pinta;const ok=el("button","Listo");ok.onclick=()=>{bg.remove();vistaIncidencia()};box.append(q,nota,lista,ok);pinta();document.body.append(bg)}
-function vistaIncidencia(){
- const wrap=$("wrap"),y0=wrap.scrollTop,r=el("div");r.id="inch";wrap.replaceChildren(r);
- tarjetaResp(r);
+/* ---- resumen: gráfica, tabla y ¿sirvió? con filtros de bloque, variedad y labores ---- */
+const rs={v:"g",bl:[],vr:"",lab:"a",t:"",wr:null,k:"b",d:1,oc:{},todoV:false,todoB:false,datos:false};
+/* posiciones 0-3: estrategias físicas (orden de EST); 4-6: aplicaciones (orden de APLI) */
+const LRS=()=>[...ORDEN.map(k=>({i:k,n:TC[k][0],c:TC[k][1],col:TC[k][2],bg:TCL[k][0],tx:TCL[k][1]})),...APLI.map((id,j)=>({i:4+j,n:["Suelo/sustrato","Perimetral","Repelentes"][j],c:["Su","Pe","Re"][j],col:["#7a5232","#3d7a1f","#0f7c86"][j],bg:["#ecdfd3","#dcecd3","#d3ecee"][j],tx:["#5c3b22","#2e5c17","#0f5c64"][j]}))];
+const GRUPOS=[{n:"Físicas",c:"Fís.",col:"#545388",bg:"#e2e1f1",tx:"#38376b",is:[0,1,2,3]},{n:"Aplicaciones",c:"Apl.",col:"#0f7c86",bg:"#d3ecee",tx:"#0f5c64",is:[4,5,6]}];
+const filasLab=()=>rs.lab=="a"?GRUPOS:rs.lab=="d"?LRS().map(l=>({...l,is:[l.i]})):LRS().filter(l=>String(l.i)===rs.lab).map(l=>({...l,is:[l.i]}));
+const sumaLab=(v,g)=>v?g.is.reduce((a,i)=>a+v[i],0):0;
+/* camas hechas por bloque y semana: "01|semana" → 7 valores */
+function camasLabor(){const M=new Map,pon=(b,w,i,n)=>{const k=bKey(b)+"|"+w;let v=M.get(k);if(!v)M.set(k,v=[0,0,0,0,0,0,0]);v[i]+=n};
+ semanasConDatos().forEach(s=>recFis(s,(n,k,d,t,v)=>{if(t=="eje"&&v>0)pon(n,s,k,v)}));
+ for(const key in S){const m=key.match(/^4!([A-Z]+)(\d+)(?:@(-?\d+))?$/);if(!m||!S[key])continue;const ref=m[1]+m[2],c=maps[3][ref],p=POS[3][ref];if(!c||!p||c.edit!="chk")continue;
+  let b=null;for(let i=+m[2];i>0&&i>+m[2]-5;i--){const a=maps[3]["A"+i];if(a&&typeof a.v=="string"&&a.v.startsWith("Bloque ")){b=a.v;break}}if(!b)continue;
+  const w=m[3]!=null?+m[3]:p[0],x=col(ref)-5;if(x>=0)pon(b,w,4+x%3,camasF(indiceF(w)(b,0,0))||0)}
+ return M}
+const pondR=l=>{const p=l.reduce((a,x)=>a+x.p,0);return p?l.reduce((a,x)=>a+x.x*x.p,0)/p:null};
+function datosRs(){
+ if(!rs.t)rs.t=incCampo;const [cp,nomT,un]=TIH.find(t=>t[0]==rs.t),val=v=>v==null?"—":num(v)+(un?" %":"");
+ const dat=MON.filter(x=>x[cp]!==null&&x[cp]!==undefined&&!isNaN(x[cp])&&enVer(x.b)).map(x=>{const s=semanaISO(x.f);return {b:x.b,v:String(x.v||"Sin variedad").trim().replace(/\s+/g," ").toUpperCase(),p:x.camas>0?x.camas:1,x:x[cp],s:semIdx(s.a,s.s)}});
  const B=[...new Set([...listaBloques(),...MON.map(x=>x.b)])].filter((b,_,l)=>enVer(b)||!l.some(enVer)).sort((a,b)=>a.localeCompare(b,"es",{numeric:true}));
- const sMon=MON.map(x=>{const s=semanaISO(x.f);return semIdx(s.a,s.s)}),semanas=[...new Set(sMon)].sort((a,b)=>a-b),ult=semanas[semanas.length-1];
- if(!semanas.includes(ih.w))ih.w=ult??null;
- const incB=new Map;if(ih.w!=null){const s=semG(ih.w),m=incDe(s.a,s.s);B.forEach(b=>{if(m.has(b))incB.set(b,m.get(b))})}
- if(!B.includes(ih.b)){const q=rb&&normB(rb);ih.b=B.includes(q)?q:([...incB].sort((a,b)=>b[1]-a[1])[0]||[B[0]])[0]}
- ih.cmp=ih.cmp.filter(b=>B.includes(b)&&b!=ih.b);const sel_=[ih.b,...ih.cmp],varios=sel_.length>1;
- const top_=el("div");top_.className="ctl";r.append(top_);
- boton(top_,"Bloque "+ih.b+" ▾","",()=>selBloque(B,incB),"bt bsel");
- if(varios){sel_.forEach((b,i)=>{const s=el("span"),q=el("i");q.style.background=HC[i];s.className="lg";s.append(q,b);top_.append(s)});boton(top_,"Quitar comparación","",()=>{ih.cmp=[];vistaIncidencia()},"bt")}
- else boton(top_,"+ Comparar","",()=>selBloque(B,incB),"bt");
- const caja=(p,t)=>{const c=el("div");c.className="cd";if(t)c.append(el("h3",t));p.append(c);return c};
- const cab_=(c,t)=>{const d=el("div");d.className="ctl";d.append(el("h3",t));c.append(d);return d};
- const lg=(d,col,t)=>{const s=el("span"),q=el("i");s.className="lg";q.style.background=col;s.append(q,t);d.append(s)};
- const elegir=(d,ops,v,f,aria)=>{const s=el("select");ops.forEach(([a,b])=>{const o=el("option",b);o.value=a;s.append(o)});s.value=v;s.ariaLabel=aria;s.onchange=()=>f(s.value);d.append(s);return s};
- /* 1. conteo por día, con las estrategias en los mismos días */
- const F=todas().filter(f=>sel_.includes(f.bloque)),gs=F.map(f=>gDia(f.fecha)),hoyS=Math.floor(hoyG()/7);
- const NS=pcV?4:2,ND=NS*7;
- if(ih.fin==null||ih.finB!=ih.b){const u=gs.length?Math.floor(Math.max(...gs)/7):hoyS;ih.fin=Math.max(MINW+3,Math.min(MAXW,hoyS-u<NS&&hoyS>=u?hoyS:u));ih.finB=ih.b}
- const w0=ih.fin-NS+1,g0=w0*7,c1=caja(r),d1=cab_(c1,"Conteo por día");
- const mover_=n=>{ih.fin=Math.max(MINW+3,Math.min(MAXW,ih.fin+n));vistaIncidencia()};
- boton(d1,"‹","",()=>mover_(-NS),"bt").ariaLabel="Semanas anteriores";d1.append(Object.assign(el("b",diaMes(g0)+" – "+diaMes(g0+ND-1)),{className:"rg"}));boton(d1,"›","",()=>mover_(NS),"bt").ariaLabel="Semanas siguientes";
- if(varios)elegir(d1,[["trips","Trips por cama"],["larvas","Larvas por cama"]],ih.med,v=>{ih.med=v;vistaIncidencia()},"Medida");else{lg(d1,HC[0],"Trips por cama");lg(d1,HC[1],"Larvas por cama")}
- const gr=el("div");gr.className="graf";c1.append(gr);
- const serie=(b,campo)=>{const m=new Map;F.filter(f=>f.bloque==b).forEach(f=>{const g=gDia(f.fecha)-g0;if(g<0||g>=ND)return;if(!m.has(g))m.set(g,[]);m.get(g).push(f[campo])});
-  return [...m].sort((a,b)=>a[0]-b[0]).map(([g,v])=>{const n=v.length,med=v.reduce((a,b)=>a+b,0)/n;return {g,m:med,n,de:n>1?Math.sqrt(v.reduce((a,b)=>a+(b-med)**2,0)/(n-1)):0}})};
- const S_=varios?sel_.map((b,i)=>({nom:b,color:HC[i],p:serie(b,ih.med)})):[{nom:"Trips",color:HC[0],p:serie(ih.b,"trips")},{nom:"Larvas",color:HC[1],p:serie(ih.b,"larvas")}];
- {const W=Math.max(gr.clientWidth||320,pcV?760:300),Hc=pcV?230:180,izq=pcV?34:24,der=pcV?100:40,X=i=>izq+14+i*(W-izq-der-28)/(ND-1),[tope,paso]=techo(Math.max(4,...S_.flatMap(s=>s.p.map(p=>p.m+p.de)))),Y=v=>10+(Hc-10)*(1-Math.max(0,v)/tope);
-  const base=Hc+18,yS=base+44,alto=yS+4*28;let s="";
-  for(let v=0;v<=tope+1e-9;v+=paso)s+=`<line x1="${izq}" x2="${W-der+8}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eeedf5"/><text x="${izq-6}" y="${Y(v)+4}" text-anchor="end" class="ej">${num(v)}</text>`;
-  for(let w=0;w<NS;w++){const a=X(w*7)-(X(1)-X(0))/2+1,z=X(w*7+6)+(X(1)-X(0))/2-1,n=semG(w0+w).s;s+=`<rect x="${a}" y="${base+8}" width="${z-a}" height="20" rx="6" fill="#e7e5f2"/><text x="${(a+z)/2}" y="${base+22}" text-anchor="middle" class="sm">${pcV?"Semana ":"Sem. "}${n}</text>`;
-   if(w)s+=`<path d="M${a-1} 6V${base-13}M${a-1} ${base+8}V${alto-6}" stroke="#d3d0e3"/>`}
-  const fechas=[...new Set(S_.flatMap(q=>q.p.map(p=>p.g)))].sort((a,b)=>a-b);let xp=-99;fechas.forEach(i=>{if(X(i)-xp<40)return;xp=X(i);s+=`<text x="${X(i)}" y="${base}" text-anchor="middle" class="ej">${diaMes(g0+i)}</text>`});
-  const fin_=[];S_.forEach(q=>{if(!q.p.length)return;s+=`<polyline fill="none" stroke="${q.color}" stroke-width="2.5" points="${q.p.map(p=>X(p.g)+","+Y(p.m)).join(" ")}"/>`;
-   q.p.forEach(p=>{const t=q.nom+" · "+diaMes(g0+p.g)+": promedio "+num(p.m)+" ± "+num(p.de)+" ("+p.n+(p.n==1?" cama)":" camas)");
-    s+=`<path d="M${X(p.g)} ${Y(p.m+p.de)}V${Y(p.m-p.de)}M${X(p.g)-4} ${Y(p.m+p.de)}h8M${X(p.g)-4} ${Y(p.m-p.de)}h8" stroke="${q.color}" opacity=".45" fill="none"/><circle cx="${X(p.g)}" cy="${Y(p.m)}" r="5" fill="${q.color}" stroke="#fff" stroke-width="2" data-t="${esc(t)}"><title>${esc(t)}</title></circle>`});
-   const u=q.p[q.p.length-1];fin_.push({x:X(u.g)+12,y:Y(u.m)+4,t:pcV?q.nom+" "+num(u.m):num(u.m)})});
-  puestas(fin_).forEach(f=>s+=`<text x="${f.x}" y="${f.y}" class="fin">${esc(f.t)}</text>`);
-  if(!fechas.length)s+=`<text x="${W/2}" y="${Hc/2}" text-anchor="middle" class="ej">Sin conteos de este bloque en estas semanas</text>`;
-  const nom=bloquesF().find(n=>normB(n)==ih.b),IX={};
-  [0,1,2,3].forEach(k=>{const y=yS+k*28;s+=`<line x1="${izq}" x2="${W-der+8}" y1="${y}" y2="${y}" stroke="#eeedf5"/><circle cx="${W-der+(pcV?20:18)}" cy="${y}" r="4.5" fill="${TC[k][2]}"/>`+(pcV?`<text x="${W-der+29}" y="${y+4}" class="fin">${EST[k]}</text>`:"");
-   if(nom)for(let i=0;i<ND;i++){const w=w0+Math.floor(i/7);if(w<MINW||w>MAXW)continue;const v=vE((IX[w]=IX[w]||indiceF(w))(nom,k,i%7));if(v>0){const t=EST[k]+" · "+diaMes(g0+i)+": "+v+" camas",an=Math.min(28,Math.max(17,(W-izq-der)/ND-1));
-     s+=`<rect x="${X(i)-an/2}" y="${y-10}" width="${an}" height="20" rx="10" fill="${TC[k][2]}" data-t="${esc(t)}"><title>${esc(t)}</title></rect><text x="${X(i)}" y="${y+4}" text-anchor="middle" class="pz">${v}</text>`}}});
-  gr.innerHTML=`<svg width="${W}" height="${alto+8}" viewBox="0 0 ${W} ${alto+8}" class="svgI" role="img" aria-label="Conteo por día del bloque ${esc(ih.b)}">${s}</svg>`;
-  gr.onclick=e=>{const t=e.target.closest("[data-t]");if(t)toast(t.dataset.t)};requestAnimationFrame(()=>encaja(gr))}
- if(!pcV){const l=el("div");l.className="leyE";EST.forEach((n,k)=>lg(l,TC[k][2],n));c1.append(l)}
- if(varios)c1.append(Object.assign(el("small","Las estrategias y la incidencia corresponden al bloque "+ih.b+"."),{className:"ihn"}));
- /* 2. incidencia por semana: variedades y total del bloque */
- const [cp,nomT,un]=TIH.find(t=>t[0]==ih.t),val=v=>num(v)+(un?" %":""),hayV=x=>x[cp]!==null&&x[cp]!==undefined&&!isNaN(x[cp]);
- const dat=MON.filter(hayV).map(x=>{const s=semanaISO(x.f);return {b:x.b,v:String(x.v||"Sin variedad").trim().replace(/\s+/g," ").toUpperCase(),p:x.camas>0?x.camas:1,x:x[cp],s:semIdx(s.a,s.s)}});
- const pond=l=>{const p=l.reduce((a,x)=>a+x.p,0);return l.reduce((a,x)=>a+x.x*x.p,0)/p},porSem=l=>{const m={};l.forEach(x=>(m[x.s]=m[x.s]||[]).push(x));for(const k in m)m[k]=pond(m[k]);return m};
- const c2=caja(r),d2=cab_(c2,"Incidencia por semana");elegir(d2,TIH.map(t=>[t[0],t[1]]),ih.t,v=>{ih.t=v;vistaIncidencia()},"Tipo de trips");
- const db=dat.filter(x=>x.b==ih.b),vs=[...new Set(db.map(x=>x.v))].sort((a,b)=>a.localeCompare(b,"es")),
-  color=v=>{const i=vs.indexOf(v);return {color:PAL[i%PAL.length],guion:i>=PAL.length}};
- if(!db.length)c2.append(vacioR(MON.length?"El bloque "+ih.b+" no tiene datos de "+nomT.toLowerCase()+".":"Todavía no hay monitoreos. Súbalos en la pestaña Conteo con «Subir Excel de conteos» o sincronice con el Sheets."));
- else{const ley=el("div");ley.className="leyenda";c2.append(ley);
-  vs.forEach(v=>{const k=ih.b+"|"+v,b=el("button"),i=el("i");b.type="button";if(ih.oc[k])b.className="off";b.style.borderColor=i.style.background=color(v).color;b.append(i,v);b.setAttribute("aria-pressed",!ih.oc[k]);b.onclick=()=>{ih.oc[k]=!ih.oc[k];vistaIncidencia()};ley.append(b)});
-  ley.append(Object.assign(el("span","- - - Total del bloque "+ih.b),{className:"lg"}));
-  const ser=vs.filter(v=>!ih.oc[ih.b+"|"+v]).map(v=>({nom:v,...color(v),m:porSem(db.filter(x=>x.v==v))})),total={nom:"Bloque",color:"#252440",total:true,m:porSem(db)};
-  const ks=Object.keys(total.m).map(Number).sort((a,b)=>a-b),g=el("div");g.className="graf";c2.append(g);
-  const k0=ks[0],n=ks[ks.length-1]-k0+1,W=Math.max(g.clientWidth||320,n*(pcV?34:26)+(pcV?170:90)),H=pcV?280:220,izq=pcV?40:34,der=pcV?130:52,X=s=>izq+(W-izq-der)*(s-k0+.5)/n;
-  const [tope,paso]=techo(Math.max(un?5:.5,...[...ser,total].flatMap(q=>Object.values(q.m)))),Y=v=>10+(H-40)*(1-v/tope);let s="";
-  for(let v=0;v<=tope+1e-9;v+=paso)s+=`<line x1="${izq}" x2="${W-der+4}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eeedf5"/><text x="${izq-6}" y="${Y(v)+4}" text-anchor="end" class="ej">${val(v)}</text>`;
-  const cada=Math.max(1,Math.ceil(30/((W-izq-der)/n)));for(let q=ks[ks.length-1];q>=k0;q-=cada)s+=`<text x="${X(q)}" y="${H-10}" text-anchor="middle" class="ej">S${semG(q).s}</text>`;
-  const fin_=[];[...ser,total].forEach(q=>{const k=Object.keys(q.m).map(Number).sort((a,b)=>a-b);if(!k.length)return;
-   s+=`<polyline fill="none" stroke="${q.color}" stroke-width="${q.total?3:2}" ${q.total?'stroke-dasharray="7 5"':q.guion?'stroke-dasharray="3 3"':""} points="${k.map(w=>X(w)+","+Y(q.m[w])).join(" ")}"/>`;
-   k.forEach(w=>{const t=(q.total?"Total del bloque":q.nom)+" · semana "+semG(w).s+": "+val(q.m[w]);s+=`<circle cx="${X(w)}" cy="${Y(q.m[w])}" r="${q.total?3:4}" fill="${q.color}" stroke="#fff" stroke-width="1.5" data-t="${esc(t)}"><title>${esc(t)}</title></circle>`});
-   const u=k[k.length-1];fin_.push({x:X(u)+10,y:Y(q.m[u])+4,t:pcV?(q.nom.length>11?q.nom.slice(0,10)+"…":q.nom)+" "+val(q.m[u]):val(q.m[u])})});
-  puestas(fin_).forEach(f=>s+=`<text x="${f.x}" y="${f.y}" class="fin">${esc(f.t)}</text>`);
-  g.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="svgI" role="img" aria-label="Incidencia por semana del bloque ${esc(ih.b)}">${s}</svg>`;
-  g.onclick=e=>{const t=e.target.closest("[data-t]");if(t)toast(t.dataset.t)};requestAnimationFrame(()=>encaja(g));
-  const det=el("details"),w=el("div"),t=el("table"),q=t.insertRow();det.append(el("summary","Ver los datos por semana"));det.open=ih.datos;det.ontoggle=()=>ih.datos=det.open;w.className="ihw";q.append(el("th","Semana"));[...ser,total].forEach(x=>q.append(el("th",x.nom)));
-  ks.slice().reverse().forEach(k=>{const tr=t.insertRow();tr.insertCell().textContent="S"+semG(k).s;[...ser,total].forEach(x=>{tr.insertCell().textContent=x.m[k]===undefined?"—":val(x.m[k])})});w.append(t);det.append(w);c2.append(det)}
- /* 3. tablas de la semana elegida */
- if(dat.length){const sems=[...new Set(dat.map(x=>x.s))].sort((a,b)=>a-b),W_=sems.includes(ih.w)?ih.w:sems[sems.length-1],j=sems.indexOf(W_),sA=semG(W_);
-  const d3=el("div");d3.className="ctl tsem";d3.append(el("h3","Tablas de la semana"));r.append(d3);
-  const ir_=i=>{ih.w=sems[Math.max(0,Math.min(sems.length-1,i))];vistaIncidencia()};
-  boton(d3,"‹","",()=>ir_(j-1),"bt").ariaLabel="Semana anterior con monitoreo";
-  elegir(d3,sems.slice().reverse().map(x=>[x,"Semana "+semG(x).s+" · "+diaMes(x*7)+" a "+diaMes(x*7+6)]),W_,v=>{ih.w=+v;vistaIncidencia()},"Semana");
-  boton(d3,"›","",()=>ir_(j+1),"bt").ariaLabel="Semana siguiente con monitoreo";
-  const dos_=el("div");dos_.className="ihd";r.append(dos_);
-  const top=(tit,campo,pre,ver)=>{const c=caja(dos_,tit),G=new Map;dat.forEach(x=>{if(!G.has(x[campo]))G.set(x[campo],[]);G.get(x[campo]).push(x)});
-   const L=[...G].map(([n,l])=>{const a=l.filter(x=>x.s==W_);return {n,a:a.length?pond(a):null,h:pond(l)}}),con_=L.filter(x=>x.a!==null).sort((x,y)=>y.a-x.a||y.h-x.h),max=un?100:Math.max(.1,...con_.flatMap(x=>[x.a,x.h]));
-   c.append(Object.assign(el("small","Toda la finca · "+nomT),{className:"ihn"}));
-   (ih[ver]?con_:con_.slice(0,5)).forEach((x,i)=>{const f=el("div"),ba=el("div"),re=el("i"),ra=el("u"),d=x.a-x.h,ig=Math.abs(d)<.05,n=el("b",pre+x.n);f.className="iht"+(campo=="b"&&x.n==ih.b?" yo":"");n.title=x.n;ba.className="ihb";re.style.width=Math.min(100,100*x.a/max)+"%";re.style.background="#54518a";ra.style.left=Math.min(100,100*x.h/max)+"%";ba.append(re,ra);
-    const v=el("span"),s=el("small",ig?"=":(d>0?"▲":"▼")+num(Math.abs(d)));s.className=ig?"":d>0?"sube":"baja";v.append(el("b",val(x.a)),s);f.title=pre+x.n+": "+val(x.a)+" en la semana "+sA.s+" · promedio histórico "+val(x.h);f.append(el("em",i+1),n,ba,v);c.append(f)});
-   c.append(Object.assign(el("small","Barra: semana "+sA.s+" de "+sA.a+" · Raya negra: promedio histórico · ▲▼ "+(un?"puntos":"diferencia")+" frente al histórico"+(L.length>con_.length?" · "+(L.length-con_.length)+" sin monitoreo en esa semana":"")),{className:"ihn"}));
-   if(con_.length>5)boton(c,ih[ver]?"Ver solo los 5 primeros":"Ver todos ("+con_.length+")","",()=>{ih[ver]=!ih[ver];vistaIncidencia()},"mas")};
-  top("Variedades con más trips","v","","todoV");top("Bloques más afectados","b","B ","todoB")}
- wrap.scrollTop=y0}
+ rs.bl=rs.bl.filter(b=>B.includes(b));
+ const vars=[...new Set(dat.filter(x=>!rs.bl.length||rs.bl.includes(x.b)).map(x=>x.v))].sort((a,b)=>a.localeCompare(b,"es"));
+ if(rs.vr&&!vars.includes(rs.vr))rs.vr="";
+ const conV=new Set(dat.filter(x=>x.v==rs.vr).map(x=>x.b)),alc=(rs.bl.length?rs.bl:B).filter(b=>!rs.vr||conV.has(b));
+ const porB=new Map;dat.forEach(x=>{if(rs.vr&&x.v!=rs.vr)return;const k=x.b+"|"+x.s;if(!porB.has(k))porB.set(k,[]);porB.get(k).push(x)});
+ /* incidencia de una semana exacta y la última disponible hasta esa semana */
+ const incS=(bs,w)=>pondR(bs.flatMap(b=>porB.get(b+"|"+w)||[]));
+ const incH=(b,w)=>{for(let s=w;s>=w-12;s--){const v=incS([b],s);if(v!=null)return {v,s}}return null};
+ const cnt=new Map;todas().forEach(f=>{const w=Math.floor(gDia(f.fecha)/7),k=f.bloque+"|"+w;let o=cnt.get(k);if(!o)cnt.set(k,o={t:0,l:0,n:0});o.t+=f.trips;o.l+=f.larvas;o.n++});
+ const cont=(bs,w)=>{let t=0,l=0,n=0;bs.forEach(b=>{const o=cnt.get(b+"|"+w);if(o){t+=o.t;l+=o.l;n+=o.n}});return n?{t:t/n,l:l/n,n}:null};
+ return {dat,B,vars,alc,incS,incH,cont,lab:camasLabor(),nomT,un,val}}
+const sS=w=>semG(w).s;
+function selBloquesRs(B){$("cal")?.remove();const bg=el("div");bg.id="cal";const box=el("div");box.className="selB";bg.append(box);const fin=()=>{bg.remove();render()};bg.onclick=e=>{if(e.target===bg)fin()};
+ const q=el("input");q.type="search";q.placeholder="Buscar bloque…";q.ariaLabel="Buscar bloque";const lista=el("div");lista.className="lb";
+ const nota=el("p","Marque hasta 6 bloques. Sin marcar ninguno se ve toda la finca.");nota.className="ihn";
+ const pinta=()=>{lista.replaceChildren();const t=q.value.trim().toUpperCase();B.filter(b=>!t||b.includes(t)).forEach(b=>{const f=el("label"),c=el("input");f.className="fbr";c.type="checkbox";c.checked=rs.bl.includes(b);c.disabled=!c.checked&&rs.bl.length>=6;c.onchange=()=>{rs.bl=c.checked?[...rs.bl,b]:rs.bl.filter(x=>x!=b);pinta()};f.append(c,el("span","Bloque "+b));lista.append(f)})};
+ q.oninput=pinta;const a=el("div");a.className="ctl";boton(a,"Toda la finca","",()=>{rs.bl=[];fin()},"bt");boton(a,"Listo","",fin,"bt pr");box.append(q,nota,lista,a);pinta();document.body.append(bg)}
+function barraRs(r,D_){const f=el("div");f.className="ctl rsb";r.append(f);
+ segmento(f,[["Gráfica","g"],["Tabla","t"],["¿Sirvió?","s"]],rs.v,v=>{rs.v=v;render()});
+ boton(f,"Bloque: "+(!rs.bl.length?"Todos":rs.bl.length==1?rs.bl[0]:rs.bl.length+" marcados")+" ▾","",()=>selBloquesRs(D_.B),"bt");
+ const sel_=(aria,ops,v,fn)=>{const s=el("select");ops.forEach(([a,b])=>{const o=el("option",b);o.value=a;s.append(o)});s.value=v;s.ariaLabel=aria;s.onchange=()=>fn(s.value);f.append(s)};
+ sel_("Variedad",[["","Variedad: Todas"],...D_.vars.map(v=>[v,"Variedad: "+v])],rs.vr,v=>{rs.vr=v;render()});
+ sel_("Labores",[["a","Labores: agrupadas"],["d","Labores: en detalle"],...LRS().map(l=>[String(l.i),"Labor: "+l.n])],rs.lab,v=>{rs.lab=v;render()});
+ if(rs.bl.length||rs.vr||rs.lab!="a")boton(f,"Quitar filtros ✕","",()=>{rs.bl=[];rs.vr="";rs.lab="a";render()},"bt")}
+const tituloBl=()=>rs.bl.length==1?"Bloque "+rs.bl[0]:rs.bl.length?rs.bl.length+" bloques":"Toda la finca";
+const separa=(l,gap,min,max)=>{l.sort((a,b)=>a.y-b.y);l.forEach((p,i)=>p.y=Math.max(p.y,i?l[i-1].y+gap:min));for(let i=l.length-1;i>=0;i--)l[i].y=Math.min(l[i].y,i<l.length-1?l[i+1].y-gap:max);return l};
+function graficaRs(c,D_){
+ const N=pcV?8:4,W_=rango(week-N+1,week),FL=filasLab(),g=el("div");g.className="cxg";c.append(g);
+ const S8=W_.map(w=>{const k=D_.cont(D_.alc,w),lab=[0,0,0,0,0,0,0];D_.alc.forEach(b=>{const v=D_.lab.get(b+"|"+w);if(v)v.forEach((x,i)=>lab[i]+=x)});return {w,t:k?k.t:null,l:k?k.l:null,n:k?k.n:0,i:D_.incS(D_.alc,w),lab}});
+ const cab=el("div");cab.className="cxh";cab.append(el("b",tituloBl()+(rs.vr?" · "+rs.vr:"")),el("small"," · semanas "+sS(W_[0])+" a "+sS(week)));g.append(cab);
+ if(!S8.some(x=>x.t!=null||x.i!=null||x.lab.some(v=>v))){g.append(vacioR("No hay conteos, monitoreos ni labores en estas semanas."));return}
+ const ley=el("div");ley.className="cxley";[[CT,"Trips por cama",""],[CL,"Larvas por cama",""],["#c0392b",D_.nomT+(D_.un?" %":"")+" (eje derecho)","g"]].forEach(([co,tx,d])=>{const s=el("span"),i=el("i");i.style.borderTopColor=co;if(d)i.className="g";s.append(i,tx);ley.append(s)});g.append(ley);
+ const cnv=el("canvas");cnv.setAttribute("role","img");cnv.setAttribute("aria-label","Trips, larvas, incidencia y labores por semana");g.append(cnv);
+ requestAnimationFrame(()=>{const W=Math.max(300,g.clientWidth||600),ab=34+FL.length*18,H=(pcV?360:270)+ab,k=window.devicePixelRatio||1;cnv.width=W*k;cnv.height=H*k;cnv.style.width=W+"px";cnv.style.height=H+"px";
+  const x=cnv.getContext("2d");x.scale(k,k);const F="Montserrat,system-ui,sans-serif";x.textBaseline="middle";
+  const izq=pcV?52:36,der=pcV?48:38,arr=16,tec=v=>techo(Math.max(1,v)*1.15),[tope,paso]=tec(Math.max(4,...S8.flatMap(s=>[s.t,s.l]).filter(v=>v!=null))),[ti]=tec(Math.max(D_.un?10:1,...S8.map(s=>s.i||0)));
+  const px=i=>izq+(W-izq-der)*(i+.5)/N,py=v=>arr+(H-arr-ab)*(1-v/tope),pi=v=>arr+(H-arr-ab)*(1-v/ti),fy=j=>H-ab+32+j*18;
+  x.font="11px "+F;for(let v=0;v<=tope+1e-9;v+=paso){x.strokeStyle="#e4e4ec";x.beginPath();x.moveTo(izq,py(v));x.lineTo(W-der,py(v));x.stroke();x.fillStyle="#66667a";x.textAlign="right";x.fillText(num(v),izq-6,py(v));x.textAlign="left";x.fillStyle="#a02f22";x.fillText(num(v/tope*ti)+(D_.un?"%":""),W-der+5,py(v))}
+  x.textAlign="center";S8.forEach((s,i)=>{x.fillStyle="#4a4a66";x.font=(s.w==week?"700 ":"")+"11px "+F;x.fillText((pcV?"Sem ":"S")+sS(s.w),px(i),H-ab+13)});
+  FL.forEach((f,j)=>{x.font="700 11px "+F;x.fillStyle=f.col;x.textAlign="right";x.fillText(f.c,izq-6,fy(j));x.strokeStyle="#eceef3";x.beginPath();x.moveTo(izq,fy(j));x.lineTo(W-der,fy(j));x.stroke();
+   S8.forEach((s,i)=>{const v=sumaLab(s.lab,f);if(!v)return;const bw=Math.min(46,(W-izq-der)/N-4),X=px(i);x.fillStyle=f.col;x.beginPath();x.roundRect?x.roundRect(X-bw/2,fy(j)-7,bw,14,4):x.rect(X-bw/2,fy(j)-7,bw,14);x.fill();x.fillStyle="#fff";x.textAlign="center";x.font="700 11px "+F;x.fillText(v.toLocaleString("es-CO"),X,fy(j)+.5)})});
+  const linea=(campo,color,esc,guion)=>{x.strokeStyle=x.fillStyle=color;x.lineWidth=2.5;x.setLineDash(guion?[6,4]:[]);x.beginPath();let on=false;S8.forEach((s,i)=>{const v=s[campo];if(v==null){on=false;return}on?x.lineTo(px(i),esc(v)):x.moveTo(px(i),esc(v));on=true});x.stroke();x.setLineDash([]);S8.forEach((s,i)=>{const v=s[campo];if(v==null)return;x.beginPath();x.arc(px(i),esc(v),4,0,7);x.fill()})};
+  linea("i","#c0392b",pi,true);linea("l",CL,py);linea("t",CT,py);
+  S8.forEach((s,i)=>{const l=[];if(s.t!=null)l.push({y:py(s.t)-12,t:num(s.t),c:CT});if(s.l!=null)l.push({y:py(s.l)+13,t:num(s.l),c:"#0f6e4c"});if(s.i!=null){let y=pi(s.i)-12;if(s.t!=null&&Math.abs(pi(s.i)-py(s.t))<24)y=Math.min(py(s.t),pi(s.i))-26;l.push({y,t:D_.val(s.i),c:"#a02f22"})}
+   separa(l,13,8,H-ab-7).forEach(p=>{x.font="700 "+(pcV?11.5:10.5)+"px "+F;x.textAlign="center";x.lineWidth=3;x.strokeStyle="#fff";x.strokeText(p.t,px(i),p.y);x.fillStyle=p.c;x.fillText(p.t,px(i),p.y)})});
+  flotante(cnv,S8.map((s,i)=>({X:px(i),t:"Semana "+sS(s.w),f:[[CT,"Trips por cama",s.t==null?"sin conteo":num(s.t)+" · "+s.n+(s.n==1?" cama":" camas")],[CL,"Larvas por cama",s.l==null?"sin conteo":num(s.l)],["#c0392b",D_.nomT,s.i==null?"sin monitoreo":D_.val(s.i)],...LRS().filter(f=>s.lab[f.i]).map(f=>[f.col,f.n,s.lab[f.i].toLocaleString("es-CO")+" camas"])]})),(W-izq-der)/N/2)});
+ g.append(Object.assign(el("p",(rs.lab=="a"?"Fís.: soplado, aspirado, sacudido y fogoneo. Apl.: suelo o sustrato, perimetral y repelentes. ":"")+"El número de cada recuadro son las camas hechas."+(rs.vr?" El conteo de trips y larvas no registra variedad: es del bloque completo.":"")),{className:"ayudaR"}))}
+function tablaRs(c,D_){
+ const FL=filasLab(),h=el("div");h.className="tituloR";h.append(el("b","Cruce por bloque · semana "+sS(week)));c.append(h);
+ const filas=D_.alc.map(b=>{const c0=D_.cont([b],week),c1=D_.cont([b],week-1),i0=D_.incH(b,week),i1=i0&&D_.incH(b,i0.s-1),lab=D_.lab.get(b+"|"+week);return {b,c0,c1,i0,i1,lab,hay:!!c0||!!i0||!!lab}});
+ const con=filas.filter(x=>x.hay);if(!con.length){c.append(vacioR("No hay conteos, monitoreos ni labores para esta semana."));return}
+ const w=el("div");w.className="cxl";c.append(w);const t=el("table");w.append(t);
+ const clave={b:x=>x.b,t:x=>x.c0?x.c0.t:-1,l:x=>x.c0?x.c0.l:-1,i:x=>x.i0?x.i0.v:-1,x:x=>FL.reduce((a,f)=>a+sumaLab(x.lab,f),0)};
+ const pinta=()=>{t.replaceChildren();const hr=t.insertRow();[["Bloque","b"],["Trips por cama","t"],["Larvas por cama","l"],[pcV?"Incidencia":"Incid.","i"],[pcV?"Labores hechas (camas)":"Labores","x"]].forEach(([tx,k])=>{const th=el("th",tx+(rs.k==k?(rs.d>0?" ↑":" ↓"):""));th.tabIndex=0;th.title="Ordenar";const o=()=>{rs.d=rs.k==k?-rs.d:(k=="b"?1:-1);rs.k=k;pinta()};th.onclick=o;th.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();o()}};hr.append(th)});
+  const f=clave[rs.k];con.slice().sort((a,b)=>{const A=f(a),B=f(b);return (typeof A=="string"?A.localeCompare(B,"es",{numeric:true}):A-B)*rs.d}).forEach(x=>{const tr=t.insertRow();tr.tabIndex=0;tr.title="Ver la gráfica del bloque "+x.b;
+   const ir_=()=>{rs.bl=[x.b];rs.v="g";render();$("wrap").scrollTo(0,0)};tr.onclick=ir_;tr.onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();ir_()}};
+   tr.insertCell().textContent="B "+x.b;
+   ["t","l"].forEach(k=>{const td=tr.insertCell();if(!x.c0){td.textContent="—";td.className="nd";return}td.append(el("b",num(x.c0[k])));const a=flechaX(x.c0[k],x.c1?x.c1[k]:null,false,"la semana "+sS(week-1));if(a)td.append(a);if(k=="t")td.append(el("small",x.c0.n+(x.c0.n==1?" cama":" camas")))});
+   {const td=tr.insertCell();if(!x.i0){td.textContent="—";td.className="nd"}else{const s=el("i",D_.val(x.i0.v));s.className="inc "+tonoInc(x.i0.v);td.append(s);const a=x.i1&&flechaX(x.i0.v,x.i1.v,true,"la semana "+sS(x.i1.s));if(a)td.append(a);if(x.i0.s!=week)td.append(el("small","de la sem "+sS(x.i0.s)))}}
+   {const td=tr.insertCell();td.className="lb";FL.forEach(f=>{const v=sumaLab(x.lab,f);if(!v)return;const p=el("span",(pcV?f.n:f.c)+" "+v.toLocaleString("es-CO"));p.className="pl";p.style.background=f.bg;p.style.color=f.tx;td.append(p)});if(!td.childNodes.length){td.textContent="Sin labores";td.classList.add("nd")}}})};
+ pinta();const sin=filas.length-con.length;if(sin)w.append(Object.assign(el("p",sin+" bloques sin datos no se muestran."),{className:"nota"}))}
+function sirvioRs(c,D_){
+ c.append(el("h3","¿Sirvió?"),Object.assign(el("small","Cambio de "+D_.nomT.toLowerCase()+" de la semana de la labor a la siguiente, en "+(D_.un?"puntos":"unidades")+". Compare contra «Sin labores»."),{className:"ihn"}));
+ const semL=[...D_.lab.keys()].map(k=>+k.split("|")[1]);if(!semL.length){c.append(vacioR("Todavía no hay labores ejecutadas para comparar."));return}
+ const w0=Math.min(...semL),par=[];D_.alc.forEach(b=>{for(let w=w0;w<week;w++){const a=D_.incS([b],w),z=D_.incS([b],w+1);if(a!=null&&z!=null)par.push({d:z-a,v:D_.lab.get(b+"|"+w)||[0,0,0,0,0,0,0]})}});
+ const hizo=(p,g)=>sumaLab(p.v,g)>0,nada=p=>!p.v.some(x=>x>0),F=GRUPOS[0],A=GRUPOS[1];
+ const cats=rs.lab=="a"?[["Solo físicas",F.col,p=>hizo(p,F)&&!hizo(p,A)],["Solo aplicaciones",A.col,p=>!hizo(p,F)&&hizo(p,A)],["Físicas y aplicaciones","#7a3f8f",p=>hizo(p,F)&&hizo(p,A)]]:filasLab().map(f=>[f.n,f.col,p=>hizo(p,f)]);
+ cats.push(["Sin labores","#77778a",nada]);
+ const R=cats.map(([n,col_,f])=>{const l=par.filter(f);return {n,col:col_,k:l.length,m:l.length?promA(l.map(p=>p.d)):null,baj:l.filter(p=>p.d<0).length}});
+ const mx=Math.max(.5,...R.map(r=>Math.abs(r.m||0)));
+ R.forEach(r=>{const f=el("div");f.className="sv";const n=el("b",r.n);n.style.color=r.col;const nm=el("div");nm.append(n,el("small",r.k?"bajó "+r.baj+" de "+r.k+(r.k==1?" vez":" veces"):"sin datos"));
+  const ba=el("span"),i=el("i"),p=r.m==null?0:Math.abs(r.m)/mx*48,neg=r.m<0;ba.className="svb";i.style.cssText="left:"+(neg?50-p:50)+"%;width:"+p+"%;background:"+(neg?"#14865e":"#d03b3b");ba.append(i);
+  f.append(nm,ba,el("em",r.m==null?"—":(Math.abs(r.m)<.05?"= ":neg?"▼ ":"▲ ")+num(Math.abs(r.m))));c.append(f)});
+ c.append(Object.assign(el("p",(rs.lab=="a"?"":"Una misma semana puede tener varias labores y contar en varias filas. ")+"Es una pista, no una prueba: con pocas semanas puede engañar."),{className:"ayudaR"}))}
+function semanaRs(r,D_){
+ const c=el("div");c.className="cd";r.append(c);const d=el("div");d.className="ctl";d.append(el("h3","Incidencia por semana"));c.append(d);
+ {const s=el("select");TIH.forEach(t=>{const o=el("option",t[1]);o.value=t[0];s.append(o)});s.value=rs.t;s.ariaLabel="Tipo de trips";s.onchange=()=>{rs.t=s.value;render()};d.append(s)}
+ const porSem=l=>{const m={};l.forEach(x=>{if(x.s<=week)(m[x.s]=m[x.s]||[]).push(x)});for(const k in m)m[k]=pondR(m[k]);return m};
+ let ser=[],nota="";
+ if(rs.bl.length==1){const db=D_.dat.filter(x=>x.b==rs.bl[0]),vs=[...new Set(db.map(x=>x.v))].sort((a,b)=>a.localeCompare(b,"es"));
+  ser=vs.filter(v=>!rs.vr||v==rs.vr).map(v=>({nom:v,m:porSem(db.filter(x=>x.v==v))}));ser.forEach((q,i)=>q.color=PAL[i%PAL.length]);
+  if(!rs.vr)ser.push({nom:"Promedio B "+rs.bl[0],color:"#252440",total:true,m:porSem(db)});nota=rs.vr?rs.vr+" en el bloque "+rs.bl[0]+".":"Variedades del bloque "+rs.bl[0]+" y su promedio."}
+ else{const l=D_.alc.map(b=>({nom:"B "+b,m:porSem(D_.dat.filter(x=>x.b==b&&(!rs.vr||x.v==rs.vr)))})).filter(q=>Object.keys(q.m).length);
+  const u=q=>q.m[Math.max(...Object.keys(q.m))];l.sort((a,b)=>u(b)-u(a));ser=l.slice(0,6);ser.forEach((q,i)=>q.color=PAL[i%PAL.length]);
+  nota=(rs.vr?rs.vr+" en cada bloque":"Comparación de bloques")+(l.length>6?": los 6 más afectados de "+l.length+". Use «Bloque» para escoger otros.":".")}
+ c.append(Object.assign(el("small",nota),{className:"ihn"}));
+ const ks=[...new Set(ser.flatMap(q=>Object.keys(q.m).map(Number)))].sort((a,b)=>a-b).slice(pcV?-9:-5);
+ if(!ks.length){c.append(vacioR(MON.length?"No hay monitoreos con estos filtros.":"Todavía no hay monitoreos. Súbalos en la pestaña Conteo con «Subir Excel de conteos» o sincronice con el Sheets."));return}
+ const ley=el("div");ley.className="leyenda";c.append(ley);
+ ser.forEach(q=>{const b=el("button"),i=el("i"),u=q.m[Math.max(...Object.keys(q.m))];b.type="button";if(rs.oc[q.nom])b.className="off";b.style.borderColor=i.style.background=q.color;b.append(i,q.nom+" · "+D_.val(u));b.setAttribute("aria-pressed",!rs.oc[q.nom]);b.title="Mostrar u ocultar";b.onclick=()=>{rs.oc[q.nom]=!rs.oc[q.nom];render()};ley.append(b)});
+ const vis=ser.filter(q=>!rs.oc[q.nom]),g=el("div");g.className="graf";c.append(g);
+ requestAnimationFrame(()=>{const W=Math.max(300,g.clientWidth||600),H=pcV?360:320,izq=pcV?40:34,der=pcV?46:34,n=ks.length,X=i=>izq+(W-izq-der)*(i+.5)/n;
+  const [tope,paso]=techo(Math.max(D_.un?5:.5,...vis.flatMap(q=>ks.map(k=>q.m[k]||0)))*1.08),Y=v=>12+(H-42)*(1-v/tope);let s="";
+  for(let v=0;v<=tope+1e-9;v+=paso)s+=`<line x1="${izq}" x2="${W-4}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eeedf5"/><text x="${izq-6}" y="${Y(v)+4}" text-anchor="end" class="ej">${num(v)}${D_.un?"%":""}</text>`;
+  ks.forEach((k,i)=>s+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" class="ej">S${sS(k)}</text>`);
+  vis.forEach(q=>{const p=ks.map((k,i)=>q.m[k]===undefined?null:X(i)+","+Y(q.m[k])).filter(Boolean);s+=`<polyline fill="none" stroke="${q.color}" stroke-width="${q.total?4:2}" points="${p.join(" ")}"/>`;
+   ks.forEach((k,i)=>{if(q.m[k]!==undefined){const t=q.nom+" · semana "+sS(k)+": "+D_.val(q.m[k]);s+=`<circle cx="${X(i)}" cy="${Y(q.m[k])}" r="4" fill="${q.color}" stroke="#fff" stroke-width="1.5" data-t="${esc(t)}"><title>${esc(t)}</title></circle>`}})});
+  ks.forEach((k,i)=>separa(vis.filter(q=>q.m[k]!==undefined).map(q=>({y:Y(q.m[k])+4,t:num(q.m[k]),c:q.color})),pcV?13:12,12,H-30).forEach(p=>s+=`<text x="${X(i)+6}" y="${p.y}" class="et" style="fill:${p.c}">${p.t}</text>`));
+  g.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="svgI" role="img" aria-label="Incidencia por semana">${s}</svg>`;g.onclick=e=>{const t=e.target.closest("[data-t]");if(t)toast(t.dataset.t)}});
+ const det=el("details"),w=el("div"),t=el("table"),h=t.insertRow();det.append(el("summary","Ver los datos por semana"));det.open=rs.datos;det.ontoggle=()=>rs.datos=det.open;w.className="ihw";h.append(el("th","Semana"));ser.forEach(q=>h.append(el("th",q.nom)));
+ ks.slice().reverse().forEach(k=>{const tr=t.insertRow();tr.insertCell().textContent="S"+sS(k);ser.forEach(q=>{tr.insertCell().textContent=q.m[k]===undefined?"—":D_.val(q.m[k])})});w.append(t);det.append(w);c.append(det)}
+/* listados de toda la finca: tienen su propia semana y no dependen de los filtros */
+function rankingRs(r,D_){
+ const dat=D_.dat,val=D_.val;if(!dat.length)return;
+ const sems=[...new Set(dat.map(x=>x.s))].sort((a,b)=>a-b),W_=sems.includes(rs.wr)?rs.wr:(sems.filter(x=>x<=week).pop()??sems[sems.length-1]),j=sems.indexOf(W_),sA=semG(W_);
+ const d3=el("div");d3.className="ctl tsem";d3.append(el("h3","Resumen de la finca"));r.append(d3);
+ const ir_=i=>{rs.wr=sems[Math.max(0,Math.min(sems.length-1,i))];render()};
+ boton(d3,"‹","",()=>ir_(j-1),"bt").ariaLabel="Semana anterior con monitoreo";
+ {const s=el("select");sems.slice().reverse().forEach(x=>{const o=el("option","Semana "+sS(x)+" · "+diaMes(x*7)+" a "+diaMes(x*7+6));o.value=x;s.append(o)});s.value=W_;s.ariaLabel="Semana de los listados";s.onchange=()=>{rs.wr=+s.value;render()};d3.append(s)}
+ boton(d3,"›","",()=>ir_(j+1),"bt").ariaLabel="Semana siguiente con monitoreo";
+ const dos_=el("div");dos_.className="ihd";r.append(dos_);
+ const top=(tit,campo,pre,ver)=>{const c=el("div");c.className="cd";c.append(el("h3",tit));dos_.append(c);const G=new Map;dat.forEach(x=>{if(!G.has(x[campo]))G.set(x[campo],[]);G.get(x[campo]).push(x)});
+  const L=[...G].map(([n,l])=>({n,a:pondR(l.filter(x=>x.s==W_)),h:pondR(l)})),con_=L.filter(x=>x.a!==null).sort((x,y)=>y.a-x.a||y.h-x.h),max=D_.un?100:Math.max(.1,...con_.flatMap(x=>[x.a,x.h]));
+  (rs[ver]?con_:con_.slice(0,5)).forEach((x,i)=>{const f=el("button"),ba=el("div"),re=el("i"),ra=el("u"),d=x.a-x.h,ig=Math.abs(d)<.05,n=el("b",pre+x.n);f.type="button";f.className="iht";ba.className="ihb";re.style.width=Math.min(100,100*x.a/max)+"%";re.style.background="#e8663a";ra.style.left=Math.min(100,100*x.h/max)+"%";ba.append(re,ra);
+   const v=el("span"),s=el("small",ig?"=":(d>0?"▲":"▼")+num(Math.abs(d)));s.className=ig?"":d>0?"sube":"baja";v.append(el("b",val(x.a)),s);f.title="Ver "+pre+x.n+" en las gráficas · promedio histórico "+val(x.h);f.append(el("em",i+1),n,ba,v);
+   f.onclick=()=>{if(campo=="b"){rs.bl=[x.n];rs.vr=""}else{rs.vr=x.n;rs.bl=[]}rs.v="g";rs.oc={};render();$("wrap").scrollTo(0,0)};c.append(f)});
+  c.append(Object.assign(el("small","Barra: semana "+sA.s+" · raya negra: promedio histórico. Toque una fila para verla arriba."+(L.length>con_.length?" "+(L.length-con_.length)+" sin monitoreo esa semana.":"")),{className:"ihn"}));
+  if(con_.length>5)boton(c,rs[ver]?"Ver solo los 5 primeros":"Ver todos ("+con_.length+")","",()=>{rs[ver]=!rs[ver];render()},"mas")};
+ top("Variedades con más trips","v","","todoV");top("Bloques más afectados","b","B ","todoB")}
+function vistaAnalisis(){
+ const wrap=$("wrap"),y0=wrap.scrollTop,r=el("div");r.id="inch";wrap.replaceChildren(r);cells=[];
+ tarjetaResp(r);const D_=datosRs();barraRs(r,D_);
+ const c=el("div");c.className="cd";c.id="cruce";r.append(c);
+ if(rs.v=="g")graficaRs(c,D_);else if(rs.v=="t")tablaRs(c,D_);else sirvioRs(c,D_);
+ if(rs.v!="s")semanaRs(r,D_);
+ rankingRs(r,D_);wrap.scrollTop=y0}
 const MK="trips-plan-monitoreo";let MON=[];try{MON=JSON.parse(localStorage.getItem(MK))||[]}catch(e){}
 const MONL={inc:"% incidencia de trips",bot:"Trips por botón",lpa:"Larvas por adulto",dano:"% daño por trips",area:"% área con trips o daño"};
 const medM=(l,k)=>{const v=l.map(x=>x[k]).filter(x=>x!==null&&x!==undefined);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
@@ -1578,7 +1458,7 @@ const enDia=()=>!enProg()&&!pcV&&!imprime&&modoV=="dia"&&!res&&!con&&week>=MINW;
 const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));guardarC();if(C.url)sincronizar(false);else toast("Guardado en este equipo")}catch(e){aviso("No se pudo guardar. Descargue el Excel para conservar los datos.")}};
 const mover=n=>{let y=year,w=wk+n;if(w<1){y--;if(y<2026)return;w=weeksIn(y)}else if(w>weeksIn(y)){y++;if(y>2027)return;w=1}pick(y,w)};
 /* nombre, nombre corto, hoja (0–3) o "R" resumen / "C" conteo, detalle, ícono */
-const SEC=[["Inicio","Inicio","R","ini","res"],["Pendientes","Pendientes","R","pen","act"],["Trampeo y labores","Labores",0,0,"lab"],["Aplicaciones","Aplicaciones",3,0,"apl"],["Estrategias físicas","Estrategias",1,0,"so"],["Conteo","Conteo","C",0,"con"],["Resumen","Resumen","R","res","res"],["Cruce de estrategias","Cruce","R","cru","cru"],["Conteo e incidencia","Incidencia","R","inc","his"],["Resúmenes WhatsApp","WhatsApp","R","wa","comp"],["Rendimientos y frecuencias","Rendimientos","R","ren","pen"],["Responsables","Responsables","R","rsp","gear"]];
+const SEC=[["Inicio","Inicio","R","ini","res"],["Pendientes","Pendientes","R","pen","act"],["Trampeo y labores","Labores",0,0,"lab"],["Aplicaciones","Aplicaciones",3,0,"apl"],["Estrategias físicas","Estrategias",1,0,"so"],["Conteo","Conteo","C",0,"con"],["Resumen","Resumen","R","res","res"],["Frecuencia por bloque y semana","Frecuencia","R","fre","his"],["Resúmenes WhatsApp","WhatsApp","R","wa","comp"],["Rendimientos y frecuencias","Rendimientos","R","ren","pen"],["Responsables","Responsables","R","rsp","gear"]];
 const activa=([,,h,e])=>h==="R"?res&&parteR==e:h==="C"?con:!res&&!con&&h===cur;
 function ir([,,h,e]){document.activeElement?.blur();const cambia=h==="R"?!res||parteR!=e:h==="C"?!con:(res||con||h!==cur);res=h==="R";con=h==="C";if(res)parteR=e;if(!res&&!con){cur=h;if(esF(h))est=e}render();if(cambia&&!(esF()&&!res&&!con)){$("wrap").scrollTo(0,0)}}
 const zoomA=d=>{zoom=Math.min(2,Math.max(.3,zoom+d));render()};
@@ -1597,7 +1477,7 @@ function render(){
  const mes=d=>d.toLocaleDateString("es-CO",{month:"short"}).replace(".","");
  const rango=a.getDate()+(a.getMonth()==z.getMonth()?"":" "+mes(a))+" al "+z.getDate()+" de "+mes(z);
  const semana=caja=>{const s=el("div");s.id="sem";boton(s,"","izq",()=>mover(-1),"fl").ariaLabel="Semana anterior";const c=el("button","Semana "+wk+(pcV?" · "+year:""));c.className="tx";c.append(el("small",rango));c.onclick=lista;c.title="Elegir año y semana";s.append(c);boton(s,"","der",()=>mover(1),"fl").ariaLabel="Semana siguiente";caja.append(s)};
- const sinSem=res&&["inc","ini","pen","ren","rsp"].includes(parteR),sinVer=res&&["ren","rsp"].includes(parteR),nPen=CAT?pendientes().length:0,globo=(b,s)=>{if(s[3]=="pen"&&nPen){const x=el("b",String(nPen));x.className="badge";b.append(x)}}; /* la incidencia histórica muestra todas las semanas */
+ const sinSem=res&&["ini","pen","ren","rsp"].includes(parteR),sinVer=res&&["ren","rsp"].includes(parteR),nPen=CAT?pendientes().length:0,globo=(b,s)=>{if(s[3]=="pen"&&nPen){const x=el("b",String(nPen));x.className="badge";b.append(x)}}; /* la incidencia histórica muestra todas las semanas */
  const lado=$("lado"),cab=$("cab"),tabs=$("tabs"),pie=$("pie"),sub=$("sub"),modos=$("modos"),dias=$("dias");
  [lado,tabs,dias,sub,modos].forEach(x=>x.replaceChildren());modos.remove();sub.remove();cab.replaceChildren();
  lado.hidden=!pcV;tabs.hidden=pcV;dias.hidden=true;sub.hidden=true;pie.hidden=true;

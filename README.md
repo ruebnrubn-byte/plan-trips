@@ -6,7 +6,7 @@ Sacudido, soplado, aspirado y fogoneo se digitan en una sola pestaña, **Estrate
 
 En las tablas de labores, aplicaciones y estrategias, al tocar el título **Bloque** se ordena por número o por incidencia, y **Solo con programación** deja los bloques que tienen algo programado en la semana.
 
-**Conteo e incidencia** muestra un bloque a la vez (y permite comparar hasta 3): conteo por día con las estrategias ejecutadas, incidencia por semana por variedad y las tablas de la semana elegida.
+**Resumen** cruza conteos, incidencia y labores: vista Gráfica, Tabla o ¿Sirvió?, con filtros de bloque, variedad y labores, incidencia por semana y las variedades y bloques más afectados. **Frecuencia por bloque y semana** tiene su propia pestaña.
 
 Abrir: la página publicada de este repositorio (GitHub Pages).
 
