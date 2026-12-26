@@ -37,3 +37,11 @@ La app ya trae el enlace del Sheets dentro del código, así que abre conectada 
 Después de cambiar el código del Sheets hay que publicar una versión nueva: **Implementar → Administrar implementaciones → editar → Versión nueva**.
 
 El Sheets no guarda conteos ni monitoreos repetidos.
+
+## Inicio, pendientes, rendimientos y responsables
+
+- **Rendimientos y frecuencias**: camas por persona por día y cada cuántos días toca cada labor (con excepciones por bloque y rangos de incidencia editables).
+- **Inicio** y **Pendientes**: lo que toca hoy, cumplimiento de la semana y labores atrasadas.
+- **Responsables**: bloques por jefe de finca, supervisor de área y supervisor MIPE, con el filtro «Ver».
+
+Todo se guarda en la pestaña Plan del Sheets (claves `CFG!…`); no requiere cambiar el Apps Script.
