@@ -54,12 +54,12 @@ body.mv{display:flex;flex-direction:column}.mv #wrap{flex:1;padding:0 0 16px}
 .dy{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px}.dy button{border-radius:10px;background:#fff;border:1px solid #dfe0ea;padding:5px 0;font-size:11px;color:#5c5c72;font-weight:600}.dy button b{display:block;font-size:16px;font-weight:700;color:var(--fg)}.dy .x{background:#e6e8ec}.dy .on{background:var(--ac);border-color:var(--ac);color:#e6e6f6}.dy .on b{color:#fff}
 .sg{display:flex;margin:0 0 8px;background:#e4e4ef;border-radius:8px;padding:3px}.sg button{flex:1;border:0;background:none;padding:9px 2px;font-size:13px;border-radius:8px;color:var(--mu);font-weight:600}.sg button.on{background:#fff;color:var(--os)}
 #dia{padding:0 12px;display:flex;flex-direction:column;gap:7px}
-.rw{background:#fff;border:1px solid #dcdde8;border-radius:11px;padding:8px 10px;display:grid;align-items:center;gap:8px}.rw.l,.rl{grid-template-columns:42px minmax(0,1fr) minmax(0,3.1fr) minmax(0,1fr);gap:6px}.rw.l{padding:7px 8px}.rl{display:grid;padding:0 9px;font-size:11px;text-align:center;color:#5c5c72;margin-bottom:-3px}.rw.l .nb{font-size:14px}
+.rw{background:#fff;border:1px solid #dcdde8;border-radius:11px;padding:8px 10px;display:grid;align-items:center;gap:8px}.rw.l,.rl{grid-template-columns:34px minmax(0,1fr) minmax(0,3fr) minmax(0,1fr) minmax(0,1fr);gap:5px}.rw.l{padding:7px 8px}.rl{display:grid;padding:0 9px;font-size:11px;text-align:center;color:#5c5c72;margin-bottom:-3px}.rw.l .nb{font-size:14px}
 .k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#f1f1f7;border-radius:10px;padding:3px}.rw.l .k{flex-direction:column;gap:0;font-size:11px;height:44px}.k.t0{background:#fbe39b;border:1px solid #dcb544;color:#6b4e00}.k.t1{background:#f9cf8f;border:1px solid #d99c3e;color:#6e4200}.k.t2{background:#bcdcf5;border:1px solid #7ab3df;color:#124a78}.avT{grid-column:1/-1;text-align:center;font-size:11px;color:#6b4e00;font-weight:600}
 .k3.sinE,#wrap td.sinE{background:repeating-linear-gradient(135deg,#fbe39b 0 4px,#fff6da 4px 9px)!important}#wrap td.sinE{color:#6b6c82}.rw.f{grid-template-columns:70px minmax(0,1fr) 84px 84px}
 .rw>.nb{border:0;background:none;padding:0;text-align:left;font-size:15px;font-weight:700}.rw .nb small{display:block;color:#5c5c72;font-size:11px;font-weight:500}
 .k{height:46px;border-radius:9px;border:1px dashed #c3c4d4;background:#fff;display:flex;align-items:center;justify-content:center;gap:4px;font-weight:600;font-size:12.5px;color:#6b6c82;padding:0;min-width:0}
-.k.p0{background:#d3e6c6;border:1px solid #9cc284;color:#2f5a19}.k.p1{background:#fde5a3;border:1px solid #dcb544;color:#6b4e00}.k.p2{background:#e0d0ee;border:1px solid #b593d3;color:#54307a}.k.ok{background:#2f7d4f;border:1px solid #2f7d4f;color:#fff}
+.k.p0{background:#d3e6c6;border:1px solid #9cc284;color:#2f5a19}.k.p1{background:#fde5a3;border:1px solid #dcb544;color:#6b4e00}.k.p2{background:#e0d0ee;border:1px solid #b593d3;color:#54307a}.k.pL{background:#bfe8ea;border:1px solid #6cbfc4;color:#0b5a62}.k.ok{background:#2f7d4f;border:1px solid #2f7d4f;color:#fff}
 .n{height:48px;border-radius:8px;border:1px solid #c9cad8;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;overflow:hidden;padding:0 3px;font-size:13px;font-weight:600}.n small{font-size:11px;font-weight:500;line-height:1.2}
 .n input{width:100%;border:0;background:none;text-align:center;font-size:18px;font-weight:700;padding:0;height:24px;outline:0}.n.pg{background:#eaf1f5}.n.ej{background:#cfe4f7;border-color:#8fbce6}.n:focus-within{background:#fff;border:2.5px solid var(--ac)}
 .n.va{color:var(--ac)}.n.va span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2;font-size:11px}
@@ -381,14 +381,16 @@ const virt=w=>w>=2||w<0,sfx=w=>virt(w)?"@"+w:"",semIdx=(y,w)=>Math.round((monday
 const rango=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i);
 /* trampeo por tipo: cada casilla Tr de la plantilla se divide en tres; la clave termina en |0 externo, |1 interno, |2 azules. Sin sufijo = trampeo sin especificar */
 const TT=[["TE","Externo","Trampeo externo","E","#FBE39B"],["TI","Interno","Trampeo interno","I","#F9CF8F"],["TA","Azules","Trampas azules","A","#BCDCF5"]];
-const tsuf=c=>c.tt!=null?"|"+c.tt:"",porTipo=c=>TT.map((_,tt)=>({...c,tt,gen:c}));
+/* Lavados: casilla que acompaña a la de creolina; su clave termina en |3 */
+const porLav=c=>({...c,lv:1,bg:c.bg===OFF?OFF:null});
+const tsuf=c=>c.lv?"|3":c.tt!=null?"|"+c.tt:"",porTipo=c=>TT.map((_,tt)=>({...c,tt,gen:c}));
 const colLab=c=>c.hj==3?COLA:COL,PK=(c,w=week)=>(c.hj==3?"Q!":"P!")+c.ref+sfx(w)+tsuf(c);
-const ponP=(c,on)=>{if(on)S[PK(c)]=1;else if(c.tt!=null)delete S[PK(c)];else S[PK(c)]=0};
+const ponP=(c,on)=>{if(on)S[PK(c)]=1;else if(c.tt!=null||c.lv)delete S[PK(c)];else S[PK(c)]=0};
 /* casillas de labores más el trampeo sin especificar que haya debajo */
 const conGen=l=>{const v=new Set,o=l.filter(x=>x.tipo=="chk");return o.concat(o.filter(x=>x.c.gen&&!v.has(x.c.ref)&&v.add(x.c.ref)).map(x=>({...x,c:x.c.gen})))};
-const isProgW=(c,w)=>S[PK(c,w)]??(c.tt==null&&!virt(w)&&COL.includes(c.bg)?1:0),isProg=c=>progSemW(c,week);
+const isProgW=(c,w)=>S[PK(c,w)]??(c.tt==null&&!c.lv&&!virt(w)&&COL.includes(c.bg)?1:0),isProg=c=>progSemW(c,week);
 /* la programación de labores es por semana: basta un día marcado como programado; la ejecución sigue siendo por día */
-const hermanas=(c,w)=>tablaDe(c.hj||0,w).rows[POS[c.hj||0][c.ref][1]].c.filter(x=>x.edit=="chk"&&labor(x.ref)==labor(c.ref)).map(x=>c.tt!=null?{...x,tt:c.tt}:x);
+const hermanas=(c,w)=>tablaDe(c.hj||0,w).rows[POS[c.hj||0][c.ref][1]].c.filter(x=>x.edit=="chk"&&labor(x.ref)==labor(c.ref)).map(x=>c.tt!=null?{...x,tt:c.tt}:c.lv?porLav(x):x);
 const progSemW=(c,w)=>hermanas(c,w).some(x=>isProgW(x,w));
 const ponSem=(c,on)=>{const h=hermanas(c,week);if(!on)h.forEach(x=>{if(isProgW(x,week))ponP(x,0)});else if(!progSemW(c,week))ponP(h[0],1)};
 const hechaOtroDia=c=>hermanas(c,week).some(x=>x.ref!=c.ref&&S[K(x)]);
@@ -509,11 +511,12 @@ function tabla(){
  const tb=el("table");tb.className=m;
  const ancho=(!pcV?t.w.map((w,i)=>i<5?(!F?[92,46,46,40][i]??w:[86,50,24,24,24][i]):w):t.w).map(w=>Math.round(w*k));
  if(F)ancho.splice(5,ancho.length-5,...[46,46,46,46,46,46,46,52].map(w=>Math.round(w*k)));
- if(!F){ancho.splice(1,3);const dd=ancho.splice(1);dd.forEach((w,i)=>ancho.push(...(cur==0&&i%3==1?[w,w,w]:[w])))} /* sin incidencia; trampeo en tres columnas */
+ if(!F){ancho.splice(1,3);const dd=ancho.splice(1);dd.forEach((w,i)=>ancho.push(...(cur==0&&i%3==1?[w,w,w]:cur==0&&i%3==2?[w,w]:[w])))} /* sin incidencia; trampeo en tres columnas */
  const pc=pcV;
- if(pc){const meta=Math.round(wrap.clientWidth*zoom),suma=a=>a.reduce((x,y)=>x+y,0);
+ if(pc){const meta=Math.max(Math.round(wrap.clientWidth*zoom),!F&&cur==0?886:0),suma=a=>a.reduce((x,y)=>x+y,0);
   if(F){ancho.splice(0,5,Math.round(120*k),0,...[35,35,35].map(w=>Math.round(w*k)));const fijo=suma(ancho.slice(0,5)),dia=Math.floor((meta-fijo)/(ancho.length-5));for(let i=5;i<ancho.length;i++)ancho[i]=dia}
-  else{const f=meta/suma(ancho);ancho.forEach((w,i)=>ancho[i]=Math.floor(w*f))}
+  else{const f=meta/suma(ancho);ancho.forEach((w,i)=>ancho[i]=Math.floor(w*f));
+   if(cur==0&&ancho[0]<88){const g=(meta-88)/(suma(ancho)-ancho[0]);ancho.forEach((w,i)=>ancho[i]=i?Math.floor(w*g):88)}}
   ancho[0]+=Math.max(0,meta-suma(ancho));if(F)ancho.splice(1,1)}
  tb.style.width=ancho.reduce((a,b)=>a+b,0)+"px";
  const cg=el("colgroup");ancho.forEach(w=>{const c=el("col");c.style.width=w+"px";cg.append(c)});tb.append(cg);
@@ -529,9 +532,10 @@ function tabla(){
   const first=r.c[0];if(typeof first.v=="string"&&first.v.startsWith("Bloque ")){bloque=first.v;fila=+first.ref.slice(1)}
   if(typeof first.v=="string"&&first.v=="Total")bloque="";
   const esTr=c=>cur==0&&ri>2&&c.cs==1&&col(c.ref)>=base&&col(c.ref)<base+21&&labor(c.ref)==1;
-  for(const c of r.c.flatMap(c=>!esTr(c)?[c]:porTipo(c).map(x=>c.v==="Tr"?{...x,v:TT[x.tt][0],bg:TT[x.tt][4]}:x))){
+  const esCr=c=>cur==0&&ri>2&&c.cs==1&&col(c.ref)>=base&&col(c.ref)<base+21&&labor(c.ref)==2;
+  for(const c of r.c.flatMap(c=>esCr(c)?[c,c.v==="Cr"?{...porLav(c),v:"La",bg:"#BFE8EA"}:porLav(c)]:!esTr(c)?[c]:porTipo(c).map(x=>c.v==="Tr"?{...x,v:TT[x.tt][0],bg:TT[x.tt][4]}:x))){
    if(!F&&col(c.ref)>=2&&col(c.ref)<=4)continue;
-   let cs=cur==0&&c.cs==3?5:c.cs;if(F&&col(c.ref)>=base){if(cs==3)cs=1;else if((col(c.ref)-base)%3!=est%3)continue}
+   let cs=cur==0&&c.cs==3?6:c.cs;if(F&&col(c.ref)>=base){if(cs==3)cs=1;else if((col(c.ref)-base)%3!=est%3)continue}
    if(pc&&F&&col(c.ref)==2){ /* en PC las camas van bajo el nombre del bloque */
     if(ri>3&&tdB){const l=el("label");if(c.edit=="num"){const i=el("input"),z={c,td:l,tipo:"num",i};i.type="number";i.min=0;i.ariaLabel="Camas de "+bloque;l.append(i,"camas");
       i.onfocus=()=>{marca();i.select()};i.oninput=()=>{const v=parseInt(i.value,10);S[K(c)]=v>=0?v:"";save();refresh(i)};i.onblur=()=>{if(i.value==="")delete S[K(c)];refresh()};cells.push(z);tdB.append(l)}
@@ -547,7 +551,7 @@ function tabla(){
    const n=col(c.ref),d=Math.floor((n-base)/3),enDias=n>=base&&n<base+21;
    if(ri==2&&enDias){const tx=virt(week)?diaTxt(d):c.v;dias[d]=tx;td.textContent=tx;if(F){const s=el("small");s.className="sumD";td.append(s);sumH[d]=s}td.classList.add("toca");td.onclick=()=>porColumna(x=>x.d==d);const f=monday(year,wk);f.setDate(f.getDate()+d);if(f.toDateString()==new Date().toDateString())td.classList.add("hoy");continue}
    if(F&&ri==2&&n>=base+21&&String(c.v).startsWith("Total")){td.textContent=c.v;const s=el("small");s.className="sumD";td.append(s);sumH[7]=s;continue}
-   if(ri==3&&enDias){td.textContent=c.v;if(c.tt!=null)td.title=TT[c.tt][2];else if(cur==3)td.title=APL[labor(c.ref)][2];td.classList.add("toca");td.onclick=()=>porColumna(x=>x.col==n&&x.c.tt===c.tt);continue}
+   if(ri==3&&enDias){td.textContent=c.v;if(c.lv)td.title="Lavados";else if(c.tt!=null)td.title=TT[c.tt][2];else if(cur==3)td.title=APL[labor(c.ref)][2];td.classList.add("toca");td.onclick=()=>porColumna(x=>x.col==n&&x.c.tt===c.tt&&x.c.lv===c.lv);continue}
    if(ri>3&&c.ref[0]=="A"&&c.v===bloque&&bloque){const nom=c.v;td.textContent=pc?nom.replace("Bloque ",""):nom;td.dataset.b=nom;td.classList.add("toca");td.onclick=()=>porColumna(x=>x.bloque==nom);continue}
    if(!c.edit){td.textContent=show(c,c.v);if(c.f)cells.push({c,td,tipo:"calc"});continue}
    const z={c,td,tipo:c.edit,d,col:n,bloque,fila,dia:dias[d],id:fila+":"+n};cells.push(z);
@@ -584,7 +588,7 @@ function refresh(activo){
  if(esF()&&!res&&!con)return pintaTab(activo);
  for(const z of cells){const {c,td,i}=z;
   if(z.tipo=="calc")td.textContent=show(c,value(cur,c.ref));
-  else if(z.tipo=="chk"){const gh=c.gen&&S[K(c.gen)],gp=c.gen&&isProg(c.gen),p_=isProg(c);td.textContent=S[K(c)]||(gh&&c.tt==1?"✓":"");td.style.background=p_?(c.tt!=null?TT[c.tt][4]:colLab(c)[labor(c.ref)])+(S[K(c)]?"":"99"):(bgOf(c)===OFF?OFF:"#fff");
+  else if(z.tipo=="chk"){const gh=c.gen&&S[K(c.gen)],gp=c.gen&&isProg(c.gen),p_=isProg(c);td.textContent=S[K(c)]||(gh&&c.tt==1?"✓":"");td.style.background=p_?(c.lv?"#BFE8EA":c.tt!=null?TT[c.tt][4]:colLab(c)[labor(c.ref)])+(S[K(c)]?"":"99"):(bgOf(c)===OFF?OFF:"#fff");
    if(c.tt!=null){td.classList.toggle("sinE",!p_&&!S[K(c)]&&!!(gh||gp));td.title=TT[c.tt][2]+(gh||gp?" · hay trampeo sin especificar":"");delete td.dataset.auto}
    if(z.bloque)marcaToca(td,z.bloque,idLab(c),week*7+z.d)}
   else if(z.tipo=="var"){td.textContent=S[VK(c)]||"";puntos(z,td)}
@@ -686,8 +690,10 @@ function hojasNuevas(files){const T=n=>files.find(x=>x[0]==n),de=f=>new TextDeco
 /* semana seleccionada y la siguiente, puestas en las dos tablas de la plantilla */
 function vistaExcel(){const [V0,vt,nm]=vistaExcel0(),V={...V0},ws=virt(week)?[week,week+1]:[0,1];
  [0,1].forEach(ti=>{const w=ws[ti];tablaDe(0,w).rows.forEach((r,ri)=>r.c.forEach((c,ci)=>{const dst=D.sheets[0].tables[ti].rows[ri].c[ci].ref;
-  if(ri==1&&!ci){V["1!"+dst]="De = deshierbe, Cr = creolina: ✓ hecho. Trampeo (Tr): E externo, I interno, A azules; mayúscula = hecho, minúscula = programado, * = hecho sin programar.";return}
-  if(c.edit!="chk")return;V["P!"+dst]=progSemW(c,w)?1:0;if(labor(c.ref)!=1)return;const l=porTipo(c),h_=x=>S["1!"+x.ref+sfx(w)+tsuf(x)];
+  if(ri==1&&!ci){V["1!"+dst]="De = deshierbe, Cr = creolina: ✓ hecho (L = lavado, l = lavado programado). Trampeo (Tr): E externo, I interno, A azules; mayúscula = hecho, minúscula = programado, * = hecho sin programar.";return}
+  if(c.edit!="chk")return;V["P!"+dst]=progSemW(c,w)?1:0;
+  if(labor(c.ref)==2){const q=porLav(c),h_=S["1!"+c.ref+sfx(w)],hl=S["1!"+c.ref+sfx(w)+"|3"],pc_=progSemW(c,w),pl=progSemW(q,w);if(hl||pl){V["1!"+dst]=(h_?"✓"+(pc_?"":"*"):pc_?"c":"")+(hl?"L"+(pl?"":"*"):"l");V["P!"+dst]=pc_||pl?1:0}return}
+  if(labor(c.ref)!=1)return;const l=porTipo(c),h_=x=>S["1!"+x.ref+sfx(w)+tsuf(x)];
   V["P!"+dst]=[c,...l].some(x=>progSemW(x,w))?1:0;
   const tx=l.map((x,i)=>h_(x)?TT[i][3]+(progSemW(x,w)?"":"*"):progSemW(x,w)?TT[i][3].toLowerCase():"").join("");
   if(tx||h_(c))V["1!"+dst]=(h_(c)?"✓":"")+tx}));
@@ -760,7 +766,7 @@ async function share(){const [V,vt,nm]=vistaExcel(),file=new File([build(V,vt)],
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!="AbortError")download()}}else download()}
 /* ---- resumen para WhatsApp ---- */
 let res=false,modoR="sem",diaR=null;
-const LAB=["Deshierbe","Trampeo","Creolina","Soplado","Aspirado","Sacudido","Fogoneo","Suelo/sustrato","Perimetral","Repelentes"];
+const LAB=["Deshierbe","Trampeo","Creolina","Soplado","Aspirado","Sacudido","Fogoneo","Suelo/sustrato","Perimetral","Repelentes","Lavados"];
 /* posición en LAB de cada estrategia (sacudido, soplado, aspirado, fogoneo) */
 const LF=[5,3,4,6];
 function datosResumen(){
@@ -772,12 +778,12 @@ function datosResumen(){
  rango(Math.min(primeraSem(),w),Math.max(1,w)).forEach(s=>{
   [[0,0],[3,7]].forEach(([hj,b0])=>tablaDe(hj,s).rows.forEach(r=>{const n=r.c[0].v;if(typeof n!="string"||!n.startsWith("Bloque "))return;const b=bl(n),U=new Map;
    r.c.forEach(c=>{if(c.edit!="chk")return;const x=col(c.ref)-5,l=x%3,abs=s*7+Math.floor(x/3);
-    (l==1&&!hj?[c,...porTipo(c)]:[c]).forEach(q=>{const k=l+"|"+(q.tt??(l==1&&!hj?"g":"")),u=U.get(k)||{l,g:k=="1|g",p:false,h:false};U.set(k,u);
-     if(isProgW(q,s))u.p=true;if(S[(hj+1)+"!"+q.ref+sfx(s)+tsuf(q)]&&abs<=fin){b.u[b0+l]=Math.max(b.u[b0+l],abs);u.h=true}})});
+    (l==1&&!hj?[c,...porTipo(c)]:l==2&&!hj?[c,porLav(c)]:[c]).forEach(q=>{const l=q.lv?3:x%3,k=l+"|"+(q.tt??(l==1&&!hj?"g":"")),u=U.get(k)||{l,g:k=="1|g",p:false,h:false};U.set(k,u);
+     if(isProgW(q,s))u.p=true;if(S[(hj+1)+"!"+q.ref+sfx(s)+tsuf(q)]&&abs<=fin){const j=l==3?10:b0+l;b.u[j]=Math.max(b.u[j],abs);u.h=true}})});
    if(s!==w)return;
-   [0,1,2].forEach(l=>{const v=[...U.values()].filter(u=>u.l==l);let prog=v.filter(u=>u.p&&!u.g);const g=v.find(u=>u.g);
+   (hj?[0,1,2]:[0,1,2,3]).forEach(l=>{const j=l==3?10:b0+l,v=[...U.values()].filter(u=>u.l==l);let prog=v.filter(u=>u.p&&!u.g);const g=v.find(u=>u.g);
     if(!prog.length&&g&&g.p)prog=[{h:v.some(u=>u.h)}];
-    if(prog.length){b.p[b0+l]+=prog.length;b.h[b0+l]+=prog.filter(u=>u.h).length}else b.h[b0+l]+=v.filter(u=>u.h).length})}));
+    if(prog.length){b.p[j]+=prog.length;b.h[j]+=prog.filter(u=>u.h).length}else b.h[j]+=v.filter(u=>u.h).length})}));
   recFis(s,(n,k,d,t,v)=>t=="pro"?anota(bl(n),LF[k],s*7+d,v,0):anota(bl(n),LF[k],s*7+d,0,v));
  });
  const filas=[...B].filter(x=>enVer(x[0])).sort((a,b)=>a[0].localeCompare(b[0],"es",{numeric:true}));
@@ -794,7 +800,7 @@ function periodo(conAvance){const a=monday(year,wk),o={day:"numeric",month:"long
  if(modoR=="dia"){a.setDate(a.getDate()+diaR);const t=a.toLocaleDateString("es-CO",{weekday:"long",...o});return t[0].toUpperCase()+t.slice(1)}
  const z=new Date(a);z.setDate(z.getDate()+6);const av=conAvance?avance():null;return "Semana "+wk+" · "+a.toLocaleDateString("es-CO",a.getMonth()==z.getMonth()?{day:"numeric"}:{day:"numeric",month:"long"})+" al "+z.toLocaleDateString("es-CO",o)+(av!==null?" · avance a hoy "+DLARGO[((av%7)+7)%7]:"")}
 function imagen(grupo,parte,d){
- const idx=[[0,1,2],[3,4,5,6],[7,8,9]][grupo],titulo=["Labores de trips","Controles físicos","Aplicaciones"][grupo],fis=grupo==1,un=["labores","camas","aplicaciones"][grupo],PA=fis?108:143,AN=PA-4,MD=AN/2,nf=n=>n.toLocaleString("es-CO");
+ const idx=[[0,1,2,10],[3,4,5,6],[7,8,9]][grupo],titulo=["Labores de trips","Controles físicos","Aplicaciones"][grupo],fis=grupo==1,un=["labores","camas","aplicaciones"][grupo],PA=idx.length>3?108:143,AN=PA-4,MD=AN/2,nf=n=>n.toLocaleString("es-CO");
  const filas=parte?d.filas.slice(18):d.filas.slice(0,18),alto=(parte?150:310)+filas.length*50+72;
  const c=el("canvas");c.width=1080;c.height=alto*2;const g=c.getContext("2d");g.scale(2,2);
  const caja=(x,y,w,h,color,r=7)=>{g.fillStyle=color;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.fill()};
@@ -1038,14 +1044,14 @@ const GRUPOS=[{n:"Físicas",c:"Fís.",col:"#545388",bg:"#e2e1f1",tx:"#38376b",is
 const filasLab=()=>rs.lab=="a"?GRUPOS:rs.lab=="d"?LRS().map(l=>({...l,is:[l.i]})):LRS().filter(l=>String(l.i)===rs.lab).map(l=>({...l,is:[l.i]}));
 const sumaLab=(v,g)=>v?g.is.reduce((a,i)=>a+v[i],0):0;
 /* camas hechas por bloque y semana: "01|semana" → 7 valores */
-function camasLabor(){const M=new Map,pon=(b,w,i,n)=>{const k=bKey(b)+"|"+w;let v=M.get(k);if(!v)M.set(k,v=Array(12).fill(0));v[i]+=n};
+function camasLabor(){const M=new Map,pon=(b,w,i,n)=>{const k=bKey(b)+"|"+w;let v=M.get(k);if(!v)M.set(k,v=Array(13).fill(0));v[i]+=n};
  semanasConDatos().forEach(s=>recFis(s,(n,k,d,t,v)=>{if(t=="eje"&&v>0)pon(n,s,k,v)}));
  for(const key in S){const m=key.match(/^4!([A-Z]+)(\d+)(?:@(-?\d+))?$/);if(!m||!S[key])continue;const ref=m[1]+m[2],c=maps[3][ref],p=POS[3][ref];if(!c||!p||c.edit!="chk")continue;
   let b=null;for(let i=+m[2];i>0&&i>+m[2]-5;i--){const a=maps[3]["A"+i];if(a&&typeof a.v=="string"&&a.v.startsWith("Bloque ")){b=a.v;break}}if(!b)continue;
   const w=m[3]!=null?+m[3]:p[0],x=col(ref)-5;if(x>=0)pon(b,w,4+x%3,camasF(indiceF(w)(b,0,0))||0)}
  semanasConDatos().forEach(w=>bloquesF().forEach(b=>TODAS_LAB.forEach((id,j)=>{for(let d=0;d<7;d++){const z=celdaLab(b,id,w,d);if(z&&S[z.k])pon(b,w,7+j,camasF(indiceF(w)(b,0,0))||0)}})));
  return M}
-const TODAS_LAB=["de","te","ti","ta","cr"];
+const TODAS_LAB=["de","te","ti","ta","cr","la"];
 const pondR=l=>{const p=l.reduce((a,x)=>a+x.p,0);return p?l.reduce((a,x)=>a+x.x*x.p,0)/p:null};
 function datosRs(){
  if(!rs.t)rs.t=incCampo;const [cp,nomT,un]=TIH.find(t=>t[0]==rs.t),val=v=>v==null?"—":num(v)+(un?" %":"");
@@ -1079,7 +1085,7 @@ const tituloBl=()=>rs.bl.length==1?"Bloque "+rs.bl[0]:rs.bl.length?rs.bl.length+
 const separa=(l,gap,min,max)=>{l.sort((a,b)=>a.y-b.y);l.forEach((p,i)=>p.y=Math.max(p.y,i?l[i-1].y+gap:min));for(let i=l.length-1;i>=0;i--)l[i].y=Math.min(l[i].y,i<l.length-1?l[i+1].y-gap:max);return l};
 function graficaRs(c,D_){
  const N=pcV?8:4,W_=rango(week-N+1,week),FL=filasLab(),g=el("div");g.className="cxg";c.append(g);
- const S8=W_.map(w=>{const k=D_.cont(D_.alc,w),lab=Array(12).fill(0);D_.alc.forEach(b=>{const v=D_.lab.get(b+"|"+w);if(v)v.forEach((x,i)=>lab[i]+=x)});return {w,t:k?k.t:null,l:k?k.l:null,n:k?k.n:0,i:D_.incS(D_.alc,w),lab}});
+ const S8=W_.map(w=>{const k=D_.cont(D_.alc,w),lab=Array(13).fill(0);D_.alc.forEach(b=>{const v=D_.lab.get(b+"|"+w);if(v)v.forEach((x,i)=>lab[i]+=x)});return {w,t:k?k.t:null,l:k?k.l:null,n:k?k.n:0,i:D_.incS(D_.alc,w),lab}});
  const cab=el("div");cab.className="cxh";cab.append(el("b",tituloBl()+(rs.vr?" · "+rs.vr:"")),el("small"," · semanas "+sS(W_[0])+" a "+sS(week)));g.append(cab);
  if(!S8.some(x=>x.t!=null||x.i!=null||x.lab.some(v=>v))){g.append(vacioR("No hay conteos, monitoreos ni labores en estas semanas."));return}
  const ley=el("div");ley.className="cxley";[[CT,"Trips por cama",""],[CL,"Larvas por cama",""],["#c0392b",D_.nomT+(D_.un?" %":"")+" (eje derecho)","g"]].forEach(([co,tx,d])=>{const s=el("span"),i=el("i");i.style.borderTopColor=co;if(d)i.className="g";s.append(i,tx);ley.append(s)});g.append(ley);
@@ -1115,7 +1121,7 @@ function tablaRs(c,D_){
 function sirvioRs(c,D_){
  c.append(el("h3","¿Sirvió cada labor?"),Object.assign(el("small","Cambio de "+D_.nomT.toLowerCase()+" de la semana de la labor a la siguiente, en "+(D_.un?"puntos":"unidades")+". Verde bajó, rojo subió. Compare contra «Sin labores»."),{className:"ihn"}));
  const semL=[...D_.lab.keys()].map(k=>+k.split("|")[1]);if(!semL.length){c.append(vacioR("Todavía no hay labores ejecutadas para comparar."));return}
- const w0=Math.min(...semL),par=[];D_.alc.forEach(b=>{for(let w=w0;w<week;w++){const a=D_.incS([b],w),z=D_.incS([b],w+1);if(a!=null&&z!=null)par.push({d:z-a,v:D_.lab.get(b+"|"+w)||Array(12).fill(0)})}});
+ const w0=Math.min(...semL),par=[];D_.alc.forEach(b=>{for(let w=w0;w<week;w++){const a=D_.incS([b],w),z=D_.incS([b],w+1);if(a!=null&&z!=null)par.push({d:z-a,v:D_.lab.get(b+"|"+w)||Array(13).fill(0)})}});
  const de=(id,i)=>({n:LID[id].n,col:LID[id].c,f:p=>p.v[i]>0});
  const G=[["Trampeo y labores",TODAS_LAB.map((id,j)=>de(id,7+j))],["Aplicaciones",APLI.map((id,j)=>de(id,4+j))],["Estrategias físicas",FIS.map((id,k)=>de(id,k))],["Para comparar",[{n:"Sin labores",col:"#77778a",f:p=>!p.v.some(x=>x>0)}]]];
  G.forEach(g=>g[1]=g[1].map(x=>{const l=par.filter(x.f);return {...x,k:l.length,m:l.length?promA(l.map(p=>p.d)):null,baj:l.filter(p=>p.d<0).length}}));
@@ -1460,7 +1466,9 @@ async function leerExcel(u){
    const x=cel[c.ref]||{v:"",f:false,color:""},k=(n+1)+"!"+c.ref;
    if(/^A\d+$/.test(c.ref)&&String(c.v).startsWith("Bloque ")&&x.v!==c.v)throw new Error("los bloques no coinciden; use un Excel descargado de este plan sin mover filas");
    const CL_=n==3?COLA:COL,PP=n==3?"Q!":"P!",tp=n==0&&c.edit=="chk"&&labor(c.ref)==1?String(x.v).trim().match(/^(✓?)((?:[EIAeia]\*?)+)$/):null;
-   if(tp){r["P!"+c.ref]=0;if(tp[1])r[k]="✓";tp[2].match(/[EIAeia]\*?/g).forEach(q=>{const i="EIA".indexOf(q[0].toUpperCase());if(q[0]!=q[0].toLowerCase())r[k+"|"+i]="✓";if(q[1]!="*")r["P!"+c.ref+"|"+i]=1})}
+   const tl=n==0&&c.edit=="chk"&&labor(c.ref)==2?String(x.v).trim().match(/^(✓\*?|c)?(L\*?|l)$/):null;
+   if(tl){const a=tl[1]||"",l_=tl[2];r["P!"+c.ref]=a=="✓"||a=="c"?1:0;if(a[0]=="✓")r[k]="✓";if(l_[0]=="L")r[k+"|3"]="✓";if(l_!="L*")r["P!"+c.ref+"|3"]=1}
+   else if(tp){r["P!"+c.ref]=0;if(tp[1])r[k]="✓";tp[2].match(/[EIAeia]\*?/g).forEach(q=>{const i="EIA".indexOf(q[0].toUpperCase());if(q[0]!=q[0].toLowerCase())r[k+"|"+i]="✓";if(q[1]!="*")r["P!"+c.ref+"|"+i]=1})}
    else if(c.edit=="chk"){if(x.v!=="")r[k]="✓";const p=CL_.some(h=>h.slice(1)==x.color)?1:0;if(virt(w0)||p!==(CL_.includes(c.bg)?1:0))r[PP+c.ref]=p}
    else if(c.edit=="pro"){if(virt(w0)){if(x.v!=="")r[k]=+x.v||0}else if(!x.f&&(c.f||x.v!==""))r[k]=x.v===""?"":(+x.v||0)}
    else if(c.edit=="eje"){if(x.v!==""&&!isNaN(+x.v))r[k]=+x.v}
@@ -1549,13 +1557,13 @@ function vistaDia(){
  const caja=el("div");caja.id="dia";const g=new Map;
  cells.forEach(z=>{if(z.d!=diaV||!["chk","var","pro","eje"].includes(z.tipo))return;if(!g.has(z.bloque))g.set(z.bloque,[]);g.get(z.bloque).push(z)});
  const nombre=(r,b,zs,camas)=>{const n=el("button",b.replace("Bloque ",""));n.className="nb";n.dataset.b=b;if(camas!=null)n.append(el("small",camas+" camas"));incChip(n,b,true);n.onclick=()=>{if(modo[cur]!="anotar")aplicar(zs,false)};r.append(n)};
- if(!esF()){if(cur==0){const en=el("div");en.className="rl";en.append(el("span"),el("span"),el("b","Trampeo"),el("span"));caja.append(en)}
+ if(!esF()){if(cur==0){const en=el("div");en.className="rl";en.append(el("span"),el("span"),el("b","Trampeo"),el("span"),el("span"));caja.append(en)}
  const lista_=ordenar([...g],x=>x[0]).filter(([b,zs])=>enVer(b)&&(!SOLO||conProg(zs)));
  if(!lista_.length)caja.append(Object.assign(el("p","No hay bloques con programación esta semana."),{className:"nota"}));
  lista_.forEach(([b,zs])=>{const r=el("div");r.className="rw l"+(cur==3?" a3":"");nombre(r,b,zs);const tr3=el("div");tr3.className="k3";
-  zs.forEach(z=>{const c=z.c,k=labor(c.ref),nom=c.tt!=null?TT[c.tt][1]:cur==3?APL[k][1]:["Desh.","Tramp.","Creol."][k],t=el("button");t.ariaLabel=(c.tt!=null?TT[c.tt][2]:cur==3?APL[k][2]:LABN[k])+" "+b;t.onclick=()=>aplicar([z],true);
+  zs.forEach(z=>{const c=z.c,k=labor(c.ref),nom=c.lv?"Lavado":c.tt!=null?TT[c.tt][1]:cur==3?APL[k][1]:["Desh.","Tramp.","Creol."][k],t=el("button");t.ariaLabel=(c.lv?"Lavados":c.tt!=null?TT[c.tt][2]:cur==3?APL[k][2]:LABN[k])+" "+b;t.onclick=()=>aplicar([z],true);
    if(c.tt!=null){if(!c.tt)r.append(tr3);tr3.append(t)}else r.append(t);
-   pinta.push(()=>{const ok=!!S[K(c)],m=estadoDia(b,idLab(c),week*7+z.d),cl="k "+(ok?"ok":isProg(c)?(c.tt!=null?"t"+c.tt:(cur==3?"a":"p")+k):"")+(m?m.t=="atr"?" dv":" dt"+(m.dom?" dom":""):"");if(m){t.style.setProperty("--dk",LID[idLab(c)].c);t.style.setProperty("--dc",LID[idLab(c)].f+"aa")}if(t.className==cl)return;t.className=cl;t.replaceChildren(...(ok?[ico("ok",13)]:[]),el("span",nom));t.setAttribute("aria-pressed",ok)})});
+   pinta.push(()=>{const ok=!!S[K(c)],m=estadoDia(b,idLab(c),week*7+z.d),cl="k "+(ok?"ok":isProg(c)?(c.lv?"pL":c.tt!=null?"t"+c.tt:(cur==3?"a":"p")+k):"")+(m?m.t=="atr"?" dv":" dt"+(m.dom?" dom":""):"");if(m){t.style.setProperty("--dk",LID[idLab(c)].c);t.style.setProperty("--dc",LID[idLab(c)].f+"aa")}if(t.className==cl)return;t.className=cl;t.replaceChildren(...(ok?[ico("ok",13)]:[]),el("span",nom));t.setAttribute("aria-pressed",ok)})});
   const gen=(zs.find(z=>z.c.gen)||{c:{}}).c.gen,av=el("small");av.className="avT";
   if(gen){tr3.append(av);pinta.push(()=>{const gh=S[K(gen)],gp=isProg(gen);av.hidden=!(gh||gp);tr3.classList.toggle("sinE",!!(gh||gp));const x=(gh?"Hecho":"Programado")+" sin especificar: toque el tipo";if(av.textContent!=x)av.textContent=x})}
   caja.append(r)})}
@@ -1718,8 +1726,8 @@ function vistaProg(){
  const wrap=$("wrap"),y=wrap.scrollTop;pinta=[];wrap.querySelector("table").hidden=true;
  const caja=el("div");caja.id=pcV?"prog":"dia";const g=new Map;
  cells.forEach(z=>{if(z.tipo!="chk"||z.d!=0)return;if(!g.has(z.bloque))g.set(z.bloque,[]);g.get(z.bloque).push(z)});
- const A=cur==3,NOM=A?APL.map(a=>a[2]):["Deshierbe",...TT.map(t=>t[2]),"Creolina"],CORTO=A?APL.map(a=>a[1]):["Desh.",...TT.map(t=>t[1]),"Creol."],FONDO=A?COLA:[COL[0],...TT.map(t=>t[4]),COL[2]];
- const idx=c=>A?labor(c.ref):c.tt!=null?1+c.tt:labor(c.ref)?4:0;
+ const A=cur==3,NOM=A?APL.map(a=>a[2]):["Deshierbe",...TT.map(t=>t[2]),"Creolina","Lavados"],CORTO=A?APL.map(a=>a[1]):["Desh.",...TT.map(t=>t[1]),"Creol.","Lavado"],FONDO=A?COLA:[COL[0],...TT.map(t=>t[4]),COL[2],"#BFE8EA"];
+ const idx=c=>A?labor(c.ref):c.lv?5:c.tt!=null?1+c.tt:labor(c.ref)?4:0;
  caja.append(Object.assign(el("p","Programar semana "+wk+": toque dónde se debe hacer"),{className:"pt"}));
  const bloques=ordenar([...g],x=>x[0]).filter(x=>enVer(x[0]));
  const tocar=(t,z)=>{t.onclick=()=>aplicar([z],true);t.ariaLabel=NOM[idx(z.c)]+" "+z.bloque};
@@ -1731,12 +1739,12 @@ function vistaProg(){
    zs.forEach(z=>{const t=el("button");tocar(t,z);r.insertCell().append(t);
     pinta.push(()=>{const on=isProg(z.c),sin=!on&&z.c.gen&&isProg(z.c.gen);t.textContent=on?"Programado":sin?"Sin especificar":"";t.style.background=on?FONDO[idx(z.c)]:"";t.className=sin?"sinE":"";t.setAttribute("aria-pressed",on)})})});
   caja.append(tb)}
- else{boton(caja,"⇅ Bloques "+nomOrd(),"",cambiaOrd,"bt ordM");if(!A){const en=el("div");en.className="rl";en.append(el("span"),el("span"),el("b","Trampeo"),el("span"));caja.append(en)}
+ else{boton(caja,"⇅ Bloques "+nomOrd(),"",cambiaOrd,"bt ordM");if(!A){const en=el("div");en.className="rl";en.append(el("span"),el("span"),el("b","Trampeo"),el("span"),el("span"));caja.append(en)}
   bloques.forEach(([b,zs])=>{const r=el("div");r.className="rw l"+(A?" a3":"");const n=el("button",b.replace("Bloque ",""));n.className="nb";n.dataset.b=b;n.onclick=()=>aplicar(zs,false);incChip(n,b,true);r.append(n);
    const tr3=el("div");tr3.className="k3";
    zs.forEach(z=>{const c=z.c,i=idx(c),t=el("button");tocar(t,z);
     if(c.tt!=null){if(!c.tt)r.append(tr3);tr3.append(t)}else r.append(t);
-    pinta.push(()=>{const on=isProg(c);t.className="k "+(on?(c.tt!=null?"t"+c.tt:(A?"a":"p")+labor(c.ref)):"");t.replaceChildren(el("span",CORTO[i]));t.setAttribute("aria-pressed",on)})});
+    pinta.push(()=>{const on=isProg(c);t.className="k "+(on?(c.lv?"pL":c.tt!=null?"t"+c.tt:(A?"a":"p")+labor(c.ref)):"");t.replaceChildren(el("span",CORTO[i]));t.setAttribute("aria-pressed",on)})});
    const q=gen(zs),av=el("small");av.className="avT";
    if(q){tr3.append(av);pinta.push(()=>{const gp=isProg(q);av.hidden=!gp;tr3.classList.toggle("sinE",gp);if(gp)av.textContent="Programado sin especificar: toque el tipo"})}
    caja.append(r)})}
@@ -1749,13 +1757,13 @@ function barra(){
  ms.forEach(([id,i,t])=>boton(bar,t,i,()=>{modo[cur]=id;render()},"bt "+(modo[cur]==id?"on "+id:"")));
  {const u=boton(bar,pcV&&!F?"":"Deshacer","un",deshacer,"bt");u.title=u.ariaLabel="Deshacer"}
  const m=modo[cur],q=(t,f,cls)=>boton(sub,t,"",f,"bt "+(cls||"")),sem="semana "+wk;
- const ayuda={hecho:enDia()?"":cur==3?"Su = suelo/sustrato · Pe = perimetral · Re = repelentes (termonebulización). Lo resaltado está programado para la semana: toque la casilla del día en que se hizo.":"De = deshierbe · TE = trampeo externo · TI = trampeo interno · TA = trampas azules · Cr = creolina. Lo resaltado está programado para la semana: toque la casilla del día en que se hizo."+(hayGen()?" Rayado = trampeo sin especificar: toque el tipo que corresponda.":""),programar:F?"":"Toque una labor para ponerla o quitarla de la semana, o el número del bloque para todas."+(pcV?" El título de una labor la pone en todos los bloques.":""),borrar:(F?"Toque una casilla para borrarla":"Toque una casilla para borrar su marca (si no tiene, quita la programación de la semana)")+", o borre de una vez lo de la "+sem+(F?" en "+EST[est].toLowerCase():"")+" (las demás semanas no se tocan):"}[m];
+ const ayuda={hecho:enDia()?"":cur==3?"Su = suelo/sustrato · Pe = perimetral · Re = repelentes (termonebulización). Lo resaltado está programado para la semana: toque la casilla del día en que se hizo.":"De = deshierbe · TE = trampeo externo · TI = trampeo interno · TA = trampas azules · Cr = creolina · La = lavados. Lo resaltado está programado para la semana: toque la casilla del día en que se hizo."+(hayGen()?" Rayado = trampeo sin especificar: toque el tipo que corresponda.":""),programar:F?"":"Toque una labor para ponerla o quitarla de la semana, o el número del bloque para todas."+(pcV?" El título de una labor la pone en todos los bloques.":""),borrar:(F?"Toque una casilla para borrarla":"Toque una casilla para borrar su marca (si no tiene, quita la programación de la semana)")+", o borre de una vez lo de la "+sem+(F?" en "+EST[est].toLowerCase():"")+" (las demás semanas no se tocan):"}[m];
  if(ayuda)boton(sub,"? Ayuda","",()=>aviso(ayuda),"bt");
  if(m=="programar"&&cur==0&&!virt(week))q("Volver al plan sugerido",()=>{marca();conGen(cells).forEach(x=>delete S[PK(x.c)]);save();refresh();toast("Plan sugerido de la "+sem,true)});
  if(week>MINW&&(m=="programar"||(F&&m=="anotar")))q(F?"Copiar semana anterior (las 4 estrategias)":"Copiar programación de la semana anterior",()=>{
   const src=week-1;marca();
   (F?[1,2]:[cur]).forEach(h=>{const tS=tablaDe(h,src),tD=tablaDe(h,week);tD.rows.forEach((r,ri)=>(typeof r.c[0].v=="string"&&r.c[0].v.startsWith("Bloque ")&&!enVer(r.c[0].v)?[]:r.c).forEach((c,ci)=>{const o=tS.rows[ri].c[ci];
-   if(!F&&c.edit=="chk"){ponP(c,isProgW(o,src));if(cur==0&&labor(c.ref)==1){const a=porTipo(c),z=porTipo(o);a.forEach((x,i)=>ponP(x,isProgW(z[i],src)))}}
+   if(!F&&c.edit=="chk"){ponP(c,isProgW(o,src));if(cur==0&&labor(c.ref)==1){const a=porTipo(c),z=porTipo(o);a.forEach((x,i)=>ponP(x,isProgW(z[i],src)))}if(cur==0&&labor(c.ref)==2)ponP(porLav(c),isProgW(porLav(o),src))}
    if(F&&c.edit=="pro"){const v=+value(h,o.ref,src)||0;S[(h+1)+"!"+c.ref+sfx(week)]=v>0?v:""}}))});
   save();refresh();toast("Programación copiada de la semana anterior",true)});
  if(m=="borrar"){
@@ -1767,10 +1775,10 @@ function barra(){
 }
 /* ==== rendimientos, frecuencias, responsables, pendientes e inicio ====
    Todo se guarda en S con claves CFG!…, así viaja al Sheets (pestaña Plan) como lo demás. */
-const LB=[["de","Deshierbe","#5f8f3a","#CFE3C2","lab",0],["te","Trampeo externo","#c99700","#FBE39B","lab",1,0],["ti","Trampeo interno","#d27b12","#F9CF8F","lab",1,1],["ta","Trampas azules","#2b7fb8","#BCDCF5","lab",1,2],["cr","Creolina","#7b55a6","#DCCBEA","lab",2],
+const LB=[["de","Deshierbe","#5f8f3a","#CFE3C2","lab",0],["te","Trampeo externo","#c99700","#FBE39B","lab",1,0],["ti","Trampeo interno","#d27b12","#F9CF8F","lab",1,1],["ta","Trampas azules","#2b7fb8","#BCDCF5","lab",1,2],["cr","Creolina","#7b55a6","#DCCBEA","lab",2],["la","Lavados","#0e8290","#BFE8EA","lab",2,undefined,1],
  ["sa","Sacudido","#e8890c","#fbdcb3","fis",0],["so","Soplado","#2f7fc4","#c4def2","fis",1],["as","Aspirado","#8a4fb5","#e0cdee","fis",2],["fo","Fogoneo","#c0392b","#f4c7c2","fis",3],
- ["su","Suelo / sustrato","#8a6a35","#E6D3B8","apl",0],["pe","Perimetral","#23806c","#BFE5DC","apl",1],["tn","Repelentes","#b0436a","#F6CBD5","apl",2]].map(([id,n,c,f,g,l,tt])=>({id,n,c,f,g,l,tt}));
-const idLab=c=>c.hj==3?APLI[labor(c.ref)]:c.tt!=null?TRI[c.tt]:labor(c.ref)==1?"te":labor(c.ref)?"cr":"de";
+ ["su","Suelo / sustrato","#8a6a35","#E6D3B8","apl",0],["pe","Perimetral","#23806c","#BFE5DC","apl",1],["tn","Repelentes","#b0436a","#F6CBD5","apl",2]].map(([id,n,c,f,g,l,tt,lv])=>({id,n,c,f,g,l,tt,lv}));
+const idLab=c=>c.lv?"la":c.hj==3?APLI[labor(c.ref)]:c.tt!=null?TRI[c.tt]:labor(c.ref)==1?"te":labor(c.ref)?"cr":"de";
 const LID=Object.fromEntries(LB.map(x=>[x.id,x])),FIS=["sa","so","as","fo"],APLI=["su","pe","tn"],TRI=["te","ti","ta"];
 const num0=v=>v===undefined||v===""||isNaN(+v)||+v<=0?null:+v;
 const cfg=k=>num0(S["CFG!"+k]);
@@ -1801,7 +1809,7 @@ function ultimas(){if(ULT)return ULT;ULT=new Map;const hg=hoyG(),pon=(b,id,g)=>{
   if(fis)pon(b,FIS[n==2?3:t],g);
   else if(n==3)pon(b,APLI[t],g);
   else if(t==1)(m[5]!=null?[TRI[+m[5]]]:TRI).forEach(id=>pon(b,id,g));
-  else pon(b,t?"cr":"de",g)}
+  else pon(b,m[5]=="3"?"la":t?"cr":"de",g)}
  return ULT}
 const domingo=g=>((g%7)+7)%7==6;
 /* próxima fecha: última + frecuencia; si cae domingo pasa al lunes */
@@ -1824,7 +1832,7 @@ function selVer(caja){const R=respCfg();if(!ROLES.some(([r])=>R[r].n.length))ret
  ROLES.forEach(([r,t])=>{if(!R[r].n.length)return;const g=el("optgroup");g.label=t;R[r].n.forEach(n=>o("Ver: "+n,r+"|"+n,g));s.append(g)});
  s.value=verCfg().n?VER:"";s.onchange=()=>{VER=s.value;VERC=null;try{localStorage.setItem("trips-plan-ver",VER)}catch(e){}render()};caja.append(s)}
 /* ---- ventana del bloque: incidencia y personas ---- */
-function labsVista(){if(!res&&!con){if(cur==0)return ["de","te","ti","ta","cr"];if(cur==3)return APLI;if(esF())return FIS}return LB.map(x=>x.id)}
+function labsVista(){if(!res&&!con){if(cur==0)return ["de","te","ti","ta","cr","la"];if(cur==3)return APLI;if(esF())return FIS}return LB.map(x=>x.id)}
 const cierraPop=()=>{const p=$("popb");if(p)p.remove()};
 function popBloque(b,ancla,fijo){cierraPop();const box=el("div");box.id="popb";if(!pcV)box.className="hoja";
  const t=el("div");t.className="pt_";t.append(el("b",b),el("span",camasBl(b).toLocaleString("es-CO")+" camas"));if(fijo){const x=el("button","✕");x.onclick=cierraPop;x.ariaLabel="Cerrar";t.append(x)}box.append(t);
@@ -1853,7 +1861,7 @@ addEventListener("mouseout",e=>{if(!pcV)return;const t=e.target.closest?.("[data
 addEventListener("keydown",e=>{if(e.key=="Escape")cierraPop()});
 /* ---- pendientes y lo que toca hoy ---- */
 function celdaLab(b,id,w,d){const L=LID[id],n=L.g=="apl"?3:0,r=tablaDe(n,w).rows.find(r=>r.c[0].v===b);if(!r)return null;
- const c=r.c.find(c=>c.edit=="chk"&&col(c.ref)-5===d*3+L.l);return c?{c:L.tt!=null?porTipo(c)[L.tt]:c,k:(n+1)+"!"+c.ref+sfx(w)+(L.tt!=null?"|"+L.tt:"")}:null}
+ const c=r.c.find(c=>c.edit=="chk"&&col(c.ref)-5===d*3+L.l);return c?{c:L.lv?porLav(c):L.tt!=null?porTipo(c)[L.tt]:c,k:(n+1)+"!"+c.ref+sfx(w)+(L.lv?"|3":L.tt!=null?"|"+L.tt:"")}:null}
 function pendientes(){const hg=hoyG(),w=semHoy(),M=new Map,pon=(b,id,dias,por)=>{const k=b+"|"+id,o=M.get(k);if(!o||o.dias<dias)M.set(k,{b,id,dias,por})};
  if(w<MINW||w>MAXW)return [];const bs=bloquesF().filter(enVer),U=ultimas(),ixs=[w-1,w].filter(s=>s>=MINW).map(s=>[s,indiceF(s)]);
  bs.forEach(b=>{LB.forEach(L=>{const x=proxima(b,L.id);if(x&&x.p<hg)pon(b,L.id,hg-x.p,"frecuencia")});
@@ -1999,7 +2007,7 @@ function describir(k){const m=k.match(/^([1-4PQ])!([A-Z]+)(\d+)(?:@(-?\d+))?(?:\
  const w=m[4]!=null?+m[4]:p[0],x=col(ref)-(F?6:5),dia=Math.floor(x/3),t=x%3,o={};
  for(let i=row;i>0&&i>row-4;i--){const a=maps[n]["A"+i];if(a&&typeof a.v=="string"&&a.v.startsWith("Bloque ")){o.bloque=a.v.slice(7);break}}
  if(x>=0&&dia<=6){const d=new Date(2026,11,21+w*7+dia),f=d.getFullYear()+"-"+dos(d.getMonth()+1)+"-"+dos(d.getDate()),s=semanaISO(f);o.fecha=f;o.semana=s.s;o.anio=s.a}
- const lab=x<0?"":F?EST[n==2?3:t]:n==3?APL[t][2]:t==1?(m[5]!=null?TT[+m[5]][2]:"Trampeo (sin especificar)"):LABN[t];
+ const lab=x<0?"":F?EST[n==2?3:t]:n==3?APL[t][2]:t==1?(m[5]!=null?TT[+m[5]][2]:"Trampeo (sin especificar)"):m[5]=="3"?"Lavados":LABN[t];
  o.detalle=m[1]=="P"||m[1]=="Q"?"Programado: "+lab:!F?"Hecho: "+lab:m[5]!=null?"Variedad · "+EST[+m[5]]:((maps[n]["C"+row]||{}).v||"Dato")+" · "+lab;
  return o}
 async function sincronizar(callado){
