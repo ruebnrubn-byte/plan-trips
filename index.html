@@ -149,13 +149,23 @@ td input{color:var(--fg)}.pc tbody td{font-size:13px}.pc .cd.f4>.cp{margin:0}.im
 .trK>div{background:#fff;border:1px solid #d9d8e6;border-top:4px solid;border-radius:12px;padding:10px 12px}
 .trK b{display:block;font:700 12.5px Montserrat,system-ui;color:var(--os)}.trK strong{display:block;font:800 28px Montserrat,system-ui}
 .trK em{display:block;font:700 12px Montserrat,system-ui;font-style:normal}.trK em.sube{color:#c62828}.trK em.baja{color:#2e7d4f}
-.trDos{display:flex;flex-direction:column;gap:12px}.pc .trDos{display:grid;grid-template-columns:3fr 2fr;align-items:start}
+.trDos{display:flex;flex-direction:column;gap:12px}.pc .trDos{display:grid;grid-template-columns:3fr 2fr;align-items:start}.pc .trDos.solo1{grid-template-columns:1fr}
+.trSel{height:44px;border:1px solid #d9d8e6;border-radius:10px;background:#fff;color:var(--os);font:700 14px Montserrat,system-ui;padding:0 10px}.pc .trSel{max-width:320px}
+.trChip{display:flex;flex-direction:column;align-items:center;margin-top:3px;gap:1px}.pc .trChip{flex-direction:row;justify-content:center;gap:7px}
+.trChip span,.trH>span{display:inline-flex;align-items:center;gap:3px;font:700 10.5px Montserrat,system-ui;line-height:13px;white-space:nowrap}
+.trChip i,.trH>span i{width:8px;height:8px;border-radius:2px;flex:none}
+.trFi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.trFi>small{grid-column:1/-1}.trFi>div{border:1px solid #d9d8e6;border-top:3px solid;border-radius:8px;padding:5px 8px}
+.trFi span,.trFi em{display:block;font:600 11px Montserrat,system-ui;font-style:normal;color:#66667a}.trFi b{font:800 20px Montserrat,system-ui}
+.trH{display:flex;align-items:center;gap:10px;border-bottom:1px solid #eee;padding:5px 0}.trH>.nbq{min-width:48px}.trH>small{color:#66667a;font-size:10.5px;white-space:nowrap}.trH>.bt{margin-left:auto}.trH>span{font-size:12px}
+.trHoy{margin-bottom:12px}.trHoy .trL{margin-top:8px}.trHoy>small{display:block;color:#66667a;font-size:11px}
+.trT{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.trT th,.trT td{border-bottom:1px solid #eee;padding:7px 4px;text-align:left}.trT td.baja{color:#2e7d4f;font-weight:700}.trT td.sube{color:#c62828;font-weight:700}
 .trL{display:flex;gap:14px;font:600 11.5px Montserrat,system-ui;margin-bottom:4px}.trL i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 .trF{display:flex;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:4px 0}.trF>b{width:40px;font:800 12.5px Montserrat,system-ui}.trF>div{flex:1}
 .trF>div>div{display:flex;align-items:center;gap:5px;height:12px;margin:1px 0}.trF i{display:block;height:9px;border-radius:0 4px 4px 0}.trF span{font:700 10.5px Montserrat,system-ui}.trF .nd{font:500 10px Montserrat,system-ui;color:#8a8a9c}
 .trR{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eee;padding:7px 0;font-size:13px}.trR b{text-align:right;min-width:0;overflow-wrap:anywhere}
 #trampas .trB{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:10px 0 6px;border:0;border-radius:10px;background:var(--os);color:#fff;font:800 14px Montserrat,system-ui}
 .pc #trampas .trB{width:auto;padding:0 28px}
+.cxl{overflow-x:auto}.mv .cxl th,.mv .cxl td{padding-left:3px;padding-right:3px}.mv .cxl td small{font-size:10px}.mv .cxl .pl{padding-left:4px;padding-right:4px}
 #trampas .trMas{display:block;margin:8px auto 0;border:0;background:none;color:var(--os);font:700 12.5px Montserrat,system-ui;min-height:36px}
 #menuF.drop #menu button:not(:has(svg)){padding-left:42px}
 .mv #cab .flt{display:flex;gap:6px;margin-bottom:8px}
@@ -941,37 +951,40 @@ async function enviar(files){
 let parteR="res",verTodosR=false;
 const diaGris=d=>d==6||(!virt(week)&&d==4);
 /* ---- trampas: amarillas («Indirecto») y azules («Placas Suelo»); se guarda por semana la suma y el número de placas de cada bloque ---- */
-let traV="graf",traTodos=false,traPend=null;
+let traV="graf",traTodos=false,traPend=null,traBl="",TRC=null;
 const TRAC=[["Amarillas","#d99a00"],["Azules","#2a78d6"]];
 const trNum=x=>x==null?"—":String(Math.round(x*10)/10).replace(".",",");
-function trDatos(){const o={};for(const k in S){const m=k.match(/^CFG!pl_(\d{4})_(\d{1,2})$/);if(m)o[+m[1]*100+ +m[2]]=cfgJ(k.slice(4),{})}return o}
+function trDatos(){if(TRC)return TRC;const o=TRC={};for(const k in S){const m=k.match(/^CFG!pl_(\d{4})_(\d{1,2})$/);if(m)o[+m[1]*100+ +m[2]]=cfgJ(k.slice(4),{})}return o}
 /* promedio por placa de una semana: toda la finca o un bloque; i=0 amarillas, 1 azules */
-function trProm(sem,i,b){if(!sem)return null;let t=0,n=0;for(const k in sem){if(b?k!==b:!enVer(k))continue;t+=sem[k][i*2]||0;n+=sem[k][i*2+1]||0}return n?t/n:null}
+function trProm(sem,i,b){if(!sem)return null;let t=0,n=0;const set=b?[].concat(b).map(normB):null;for(const k in sem){if(set?!set.includes(k):!enVer(k))continue;t+=sem[k][i*2]||0;n+=sem[k][i*2+1]||0}return n?t/n:null}
 const semTxt=k=>"S"+k%100;
 function vistaTrampas(){
  const wrap=$("wrap");wrap.replaceChildren();const r=el("div");r.id="trampas";wrap.append(r);
  {const b=el("div");b.className="trSeg";segmento(b,[["Gráficas","graf"],["Cargar datos","carga"]],traV,v=>{traV=v;render()});r.append(b)}
  if(traV=="carga")return trCarga(r);
  const D_=trDatos(),hasta=year*100+wk,ks=Object.keys(D_).map(Number).sort((a,b)=>a-b),ver=ks.filter(k=>k<=hasta);
+ const todosB=[...new Set(ks.flatMap(k=>Object.keys(D_[k])))].filter(enVer).sort();if(!todosB.includes(traBl))traBl="";const uno=traBl||null;
+ if(ks.length){const q=el("select");q.className="trSel";q.ariaLabel="Filtrar por bloque";[["","Bloque: Todos"],...todosB.map(b=>[b,"Bloque: "+b])].forEach(([v,t])=>{const o=el("option",t);o.value=v;q.append(o)});q.value=traBl;q.onchange=()=>{traBl=q.value;render()};r.append(q)}
  const caja=(t,p=r)=>{const c=el("div");c.className="trC";if(t)c.append(el("h3",t));p.append(c);return c};
  if(!ver.length){const c=caja(ks.length?"Sin lecturas hasta la semana "+wk:"Todavía no hay datos de trampas");c.append(el("p",ks.length?"Los datos cargados empiezan en la semana "+ks[0]%100+" de "+Math.floor(ks[0]/100)+". Elija una semana posterior arriba.":"Cargue el Excel de monitoreo indirecto para ver las gráficas."));boton(c,"Cargar datos","sube",()=>{traV="carga";render()},"trB");return}
  const kpis=el("div");kpis.className="trK";r.append(kpis);
- TRAC.forEach(([n,col],i)=>{const con_=ver.filter(k=>trProm(D_[k],i)!=null),c=el("div");c.style.borderTopColor=col;c.append(el("b","Trampas "+n.toLowerCase()));
+ TRAC.forEach(([n,col],i)=>{const con_=ver.filter(k=>trProm(D_[k],i,uno)!=null),c=el("div");c.style.borderTopColor=col;c.append(el("b","Trampas "+n.toLowerCase()));
   if(!con_.length)c.append(el("strong","—"),el("small","sin lecturas"));
-  else{const k=con_.at(-1),v=trProm(D_[k],i);c.append(el("strong",trNum(v)),el("small","trips por placa · sem. "+k%100));
-   if(con_.length>1){const p=con_.at(-2),d=Math.round((v-trProm(D_[p],i))*10)/10,e=el("em",(d>0?"▲ ":d<0?"▼ ":"= ")+trNum(Math.abs(d))+" vs sem. "+p%100);e.className=d>0?"sube":d<0?"baja":"";c.append(e)}}
+  else{const k=con_.at(-1),v=trProm(D_[k],i,uno);c.append(el("strong",trNum(v)),el("small","trips por placa · sem. "+k%100));
+   if(con_.length>1){const p=con_.at(-2),d=Math.round((v-trProm(D_[p],i,uno))*10)/10,e=el("em",(d>0?"▲ ":d<0?"▼ ":"= ")+trNum(Math.abs(d))+" vs sem. "+p%100);e.className=d>0?"sube":d<0?"baja":"";c.append(e)}}
   kpis.append(c)});
  const dos=el("div");dos.className="trDos";r.append(dos);
  const ley=()=>{const d=el("div");d.className="trL";TRAC.forEach(([n,c])=>{const x=el("span",n),q=el("i");q.style.background=c;x.prepend(q);d.append(x)});return d};
- const c1=caja((verCfg().n?"Bloques de "+verCfg().n:"Toda la finca")+" por semana",dos);c1.append(ley());const g=el("div");c1.append(g);
- g.innerHTML=trLineas(ver.slice(-12),D_,Math.max(260,g.clientWidth),pcV?320:220);c1.append(el("small","Sin punto: semana sin lectura."));
+ const c1=caja((uno?"Bloque "+uno:verCfg().n?"Bloques de "+verCfg().n:"Toda la finca")+" por semana",dos);if(uno)dos.classList.add("solo1");c1.append(ley());const g=el("div");c1.append(g);
+ g.innerHTML=trLineas(ver.slice(-12),D_,Math.max(260,g.clientWidth),pcV?320:220,uno);c1.append(el("small","Sin punto: semana sin lectura."));
+ if(uno)return;
  /* barras: la última semana con lecturas de amarillas */
  const kb=[...ver].reverse().find(k=>trProm(D_[k],0)!=null)||ver.at(-1),bl=Object.keys(D_[kb]).filter(enVer).map(b=>[b,trProm(D_[kb],0,b),trProm(D_[kb],1,b)]).sort((p,q)=>Math.max(q[1]??0,q[2]??0)-Math.max(p[1]??0,p[2]??0));
  const c2=caja("Bloques con más trips · sem. "+kb%100,dos);c2.append(ley());const max=Math.max(1,...bl.flatMap(z=>[z[1]??0,z[2]??0]));
  bl.slice(0,traTodos?bl.length:8).forEach(z=>{const f=el("div");f.className="trF";f.append(el("b",z[0]));const d=el("div");[1,2].forEach(j=>{const l=el("div");if(z[j]==null){l.className="nd";l.textContent="sin dato"}else{const q=el("i");q.style.width=(z[j]/max*80)+"%";q.style.background=TRAC[j-1][1];l.append(q,el("span",trNum(z[j])))}d.append(l)});f.append(d);c2.append(f)});
  if(!bl.length)c2.append(el("p","No hay bloques para mostrar."));
  if(bl.length>8)boton(c2,traTodos?"Ver solo los 8 más altos":"Ver los "+bl.length+" bloques","",()=>{const y=wrap.scrollTop;traTodos=!traTodos;render();$("wrap").scrollTop=y},"trMas")}
-function trLineas(sem,D_,w,h){const vals=sem.map(k=>[trProm(D_[k],0),trProm(D_[k],1)]),max=Math.max(1,...vals.flat().map(v=>v??0))*1.2,n=sem.length,x=i=>n>1?30+i*(w-52)/(n-1):w/2,y=v=>h-22-v/max*(h-38),angosto=w<600;
+function trLineas(sem,D_,w,h,b){const vals=sem.map(k=>[trProm(D_[k],0,b),trProm(D_[k],1,b)]),max=Math.max(1,...vals.flat().map(v=>v??0))*1.2,n=sem.length,x=i=>n>1?30+i*(w-52)/(n-1):w/2,y=v=>h-22-v/max*(h-38),angosto=w<600;
  let o=`<svg width="${w}" height="${h}" role="img" aria-label="Trips por placa por semana" style="display:block;font:700 10.5px Montserrat,system-ui">`;
  for(let k=0;k<=2;k++){const v=Math.round(max*k/2.3);o+=`<line x1="26" x2="${w-6}" y1="${y(v)}" y2="${y(v)}" stroke="#ecebf3"/><text x="2" y="${y(v)+4}" fill="#77788a" font-weight="500">${v}</text>`}
  sem.forEach((k,i)=>{if(!angosto||(n-1-i)%2==0)o+=`<text x="${x(i)}" y="${h-4}" text-anchor="middle" fill="#77788a" font-weight="500">${semTxt(k)}</text>`});
@@ -1019,6 +1032,31 @@ async function leerTrampas(u){
  throw new Error("ninguna hoja tiene las columnas FINCA, AÑO, SEMANA, TIPO MONITOREO, BLOQUE y THRIPS")}
 function trGuardar(){const p=traPend;if(!p)return;marca();for(const k in p.sem)S["CFG!pl_"+Math.floor(k/100)+"_"+k%100]=JSON.stringify(p.sem[k]);
  const ult=Math.max(...Object.keys(p.sem).map(Number));traPend=null;traV="graf";save();render();toast("Trampas guardadas hasta la semana "+ult%100,true)}
+/* último dato de cada trampa hasta la semana dada, sin irse más de 8 semanas atrás */
+function trUlt(b,w=semIdx(year,wk)){const D_=trDatos(),ks=Object.keys(D_).map(Number).sort((a,b)=>b-a),r=[null,null];
+ for(const k of ks){const g=semIdx(Math.floor(k/100),k%100);if(g>w)continue;if(g<w-8)break;[0,1].forEach(i=>{if(!r[i]){const v=trProm(D_[k],i,b);if(v!=null)r[i]={v,s:k%100}}});if(r[0]&&r[1])break}return r}
+const trHay=r=>!!(r[0]||r[1]);
+const trCuad=(v,i)=>{const s=el("span",trNum(v?.v)),q=el("i");q.style.background=TRAC[i][1];s.prepend(q);s.title="Trampas "+TRAC[i][0].toLowerCase()+(v?" · trips por placa, semana "+v.s:" · sin lectura reciente");return s};
+function trChips(caja,nom){const r=trUlt(nom);if(!trHay(r))return;const d=el("div");d.className="trChip";r.forEach((v,i)=>d.append(trCuad(v,i)));caja.append(d)}
+const trLey=()=>{const d=el("div");d.className="trL";TRAC.forEach(([n,c])=>{const x=el("span",n),q=el("i");q.style.background=c;x.prepend(q);d.append(x)});return d};
+function trFicha(b){const r=trUlt(b,semHoy()>semIdx(year,wk)?semIdx(year,wk):semHoy());if(!trHay(r))return null;const c=el("div");c.className="trFi";c.append(el("small","Trampas · trips por placa"));
+ r.forEach((v,i)=>{const x=el("div");x.append(el("span",TRAC[i][0]),el("b",trNum(v?.v)),el("em",v?"sem. "+v.s:"sin lectura"));x.style.borderColor=TRAC[i][1];c.append(x)});return c}
+function irProgramar(b){ir(SEC.find(s=>s[4]=="so"));requestAnimationFrame(()=>{const t=document.querySelector('#wrap [data-b="'+b+'"]');if(t)t.scrollIntoView({block:"center",inline:"nearest"})})}
+function trHoy(r){const l=bloquesF().filter(enVer).map(b=>({b,r:trUlt(b,semHoy())})).filter(x=>trHay(x.r)),m=x=>Math.max(x.r[0]?.v??0,x.r[1]?.v??0);if(!l.length)return;
+ const c=tarjeta(r,"Trampas: bloques a revisar");c.classList.add("trHoy");
+ l.sort((a,b)=>m(b)-m(a)).slice(0,4).forEach(x=>{const f=el("div");f.className="trH";const n=el("button",nBl(x.b));n.className="nbq";n.onclick=()=>popBloque(x.b,n,true);f.append(n,trCuad(x.r[0],0),trCuad(x.r[1],1),el("small","sem. "+Math.max(x.r[0]?.s??0,x.r[1]?.s??0)));boton(f,"Programar","",()=>irProgramar(x.b),"bt");c.append(f)});
+ c.append(trLey(),el("small","Los cuatro bloques con más trips por placa."))}
+function trResumen(r,D_){const T=trDatos(),hasta=year*100+wk,ks=Object.keys(T).map(Number).sort((a,b)=>a-b).filter(k=>k<=hasta&&(trProm(T[k],0,D_.alc)!=null||trProm(T[k],1,D_.alc)!=null)).slice(-12);if(!ks.length)return;
+ const c=el("div");c.className="cd";c.append(el("h3","Trampas · trips por placa"),trLey());const g=el("div");c.append(g);r.append(c);
+ g.innerHTML=trLineas(ks,T,Math.max(260,g.clientWidth),pcV?300:220,D_.alc)}
+/* cambio en las trampas de la semana de la labor a la siguiente */
+function trSirvio(r,D_){const T=trDatos(),P={};for(const k in T)P[semIdx(Math.floor(k/100),k%100)]=T[k];const semanas=Object.keys(P).map(Number);if(!semanas.length)return;
+ const par=[],w0=Math.min(...[...D_.lab.keys()].map(k=>+k.split("|")[1]));D_.alc.forEach(b=>semanas.forEach(w=>{if(w<w0||w>=semIdx(year,wk)||!P[w+1])return;const d=[0,1].map(i=>{const a=trProm(P[w],i,b),z=trProm(P[w+1],i,b);return a==null||z==null?null:z-a});if(d[0]!=null||d[1]!=null)par.push({d,v:D_.lab.get(b+"|"+w)||Array(13).fill(0)})}));
+ const de=(id,i)=>({n:LID[id].n,f:p=>p.v[i]>0}),G=[...FIS.map((id,k)=>de(id,k)),...APLI.map((id,j)=>de(id,4+j)),...TODAS_LAB.map((id,j)=>de(id,7+j))].filter(x=>par.some(x.f));
+ const c=el("div");c.className="cd";c.append(el("h3","¿Sirvió? visto en las trampas"),Object.assign(el("small","Cambio de trips por placa de la semana de la labor a la siguiente. Verde bajó, rojo subió. Entre paréntesis, las veces comparadas."),{className:"ihn"}));r.append(c);
+ if(!G.length){c.append(vacioR("Todavía no coinciden labores ejecutadas con semanas seguidas de trampas."));return}
+ const t=el("table");t.className="trT";c.append(t);const h=t.insertRow();["Labor","Amarillas","Azules"].forEach(x=>h.append(el("th",x)));
+ [...G,{n:"Sin labores",f:p=>!p.v.some(x=>x>0)}].forEach(x=>{const tr=t.insertRow();tr.insertCell().textContent=x.n;[0,1].forEach(i=>{const l=par.filter(x.f).map(p=>p.d[i]).filter(v=>v!=null),td=tr.insertCell();if(!l.length){td.textContent="—";return}const m=Math.round(promA(l)*10)/10;td.textContent=(m<0?"▼ ":m>0?"▲ ":"= ")+trNum(Math.abs(m))+" ("+l.length+")";td.className=m<0?"baja":m>0?"sube":""})})}
 function vistaResumen(){
  if(parteR=="tra")return vistaTrampas();if(parteR=="ini")return vistaInicio();if(parteR=="pen")return vistaPend();if(parteR=="ren")return vistaRend();if(parteR=="rsp")return vistaResp();
  const wrap=$("wrap");wrap.replaceChildren();cells=[];
@@ -1263,14 +1301,15 @@ function tablaRs(c,D_){
  const filas=D_.alc.map(b=>{const c0=D_.cont([b],week),c1=D_.cont([b],week-1),i0=D_.incH(b,week),i1=i0&&D_.incH(b,i0.s-1),v_=D_.lab.get(b+"|"+week),lab=v_&&v_.slice(0,7).some(x=>x)?v_:null;return {b,c0,c1,i0,i1,lab,hay:!!c0||!!i0||!!lab}});
  const con=filas.filter(x=>x.hay);if(!con.length){c.append(vacioR("No hay conteos, monitoreos ni labores para esta semana."));return}
  const w=el("div");w.className="cxl";c.append(w);const t=el("table");w.append(t);
- const clave={b:x=>x.b,t:x=>x.c0?x.c0.t:-1,l:x=>x.c0?x.c0.l:-1,i:x=>x.i0?x.i0.v:-1,x:x=>FL.reduce((a,f)=>a+sumaLab(x.lab,f),0)};
- const pinta=()=>{t.replaceChildren();const hr=t.insertRow();[["Bloque","b"],["Trips por cama","t"],["Larvas por cama","l"],[pcV?"Incidencia":"Incid.","i"],[pcV?"Labores hechas (camas)":"Labores","x"]].forEach(([tx,k])=>{const th=el("th",tx+(rs.k==k?(rs.d>0?" ↑":" ↓"):""));th.tabIndex=0;th.title="Ordenar";const o=()=>{rs.d=rs.k==k?-rs.d:(k=="b"?1:-1);rs.k=k;pinta()};th.onclick=o;th.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();o()}};hr.append(th)});
+ const TR=new Map(con.map(x=>[x.b,trUlt(x.b,week)])),clave={b:x=>x.b,am:x=>TR.get(x.b)[0]?.v??-1,az:x=>TR.get(x.b)[1]?.v??-1,t:x=>x.c0?x.c0.t:-1,l:x=>x.c0?x.c0.l:-1,i:x=>x.i0?x.i0.v:-1,x:x=>FL.reduce((a,f)=>a+sumaLab(x.lab,f),0)};
+ const pinta=()=>{t.replaceChildren();const hr=t.insertRow();[["Bloque","b"],[pcV?"Amarillas":"Amar.","am"],["Azules","az"],["Trips por cama","t"],["Larvas por cama","l"],[pcV?"Incidencia":"Incid.","i"],[pcV?"Labores hechas (camas)":"Labores","x"]].forEach(([tx,k])=>{const th=el("th",tx+(rs.k==k?(rs.d>0?" ↑":" ↓"):""));th.tabIndex=0;th.title="Ordenar";const o=()=>{rs.d=rs.k==k?-rs.d:(k=="b"?1:-1);rs.k=k;pinta()};th.onclick=o;th.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();o()}};hr.append(th)});
   const f=clave[rs.k];con.slice().sort((a,b)=>{const A=f(a),B=f(b);return (typeof A=="string"?A.localeCompare(B,"es",{numeric:true}):A-B)*rs.d}).forEach(x=>{const tr=t.insertRow();tr.tabIndex=0;tr.title="Ver la gráfica del bloque "+x.b;
    const ir_=()=>{rs.bl=[x.b];rs.v="g";render();$("wrap").scrollTo(0,0)};tr.onclick=ir_;tr.onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();ir_()}};
    tr.insertCell().textContent=x.b;
-   ["t","l"].forEach(k=>{const td=tr.insertCell();if(!x.c0){td.textContent="—";td.className="nd";return}td.append(el("b",num(x.c0[k])));const a=flechaX(x.c0[k],x.c1?x.c1[k]:null,false,"la semana "+sS(week-1));if(a)td.append(a);if(k=="t")td.append(el("small",x.c0.n+(x.c0.n==1?" cama":" camas")))});
+   TR.get(x.b).forEach(v=>{const td=tr.insertCell();if(!v){td.textContent="—";td.className="nd";return}td.append(el("b",trNum(v.v)));if(v.s!=sS(week))td.append(el("small","sem "+v.s))});
+   ["t","l"].forEach(k=>{const td=tr.insertCell();if(!x.c0){td.textContent="—";td.className="nd";return}td.append(el("b",num(x.c0[k])));const a=flechaX(x.c0[k],x.c1?x.c1[k]:null,false,"la semana "+sS(week-1));if(a)td.append(a);if(k=="t")td.append(el("small",x.c0.n+(pcV?(x.c0.n==1?" cama":" camas"):" c.")))});
    {const td=tr.insertCell();if(!x.i0){td.textContent="—";td.className="nd"}else{const s=el("i",D_.val(x.i0.v));s.className="inc "+tonoInc(x.i0.v);td.append(s);const a=x.i1&&flechaX(x.i0.v,x.i1.v,true,"la semana "+sS(x.i1.s));if(a)td.append(a);if(x.i0.s!=week)td.append(el("small","de la sem "+sS(x.i0.s)))}}
-   {const td=tr.insertCell();td.className="lb";FL.forEach(f=>{const v=sumaLab(x.lab,f);if(!v)return;const p=el("span",(pcV?f.n:f.c)+" "+v.toLocaleString("es-CO"));p.className="pl";p.style.background=f.bg;p.style.color=f.tx;td.append(p)});if(!td.childNodes.length){td.textContent="Sin físicas ni aplicaciones";td.classList.add("nd")}}})};
+   {const td=tr.insertCell();td.className="lb";FL.forEach(f=>{const v=sumaLab(x.lab,f);if(!v)return;const p=el("span",(pcV?f.n:f.c)+" "+v.toLocaleString("es-CO"));p.className="pl";p.style.background=f.bg;p.style.color=f.tx;td.append(p)});if(!td.childNodes.length){td.textContent=pcV?"Sin físicas ni aplicaciones":"—";td.classList.add("nd")}}})};
  pinta();const sin=filas.length-con.length;if(sin)w.append(Object.assign(el("p",sin+" bloques sin datos no se muestran."),{className:"nota"}))}
 function sirvioRs(c,D_){
  c.append(el("h3","¿Sirvió cada labor?"),Object.assign(el("small","Cambio de "+D_.nomT.toLowerCase()+" de la semana de la labor a la siguiente, en "+(D_.un?"puntos":"unidades")+". Verde bajó, rojo subió. Compare contra «Sin labores»."),{className:"ihn"}));
@@ -1332,9 +1371,11 @@ function rankingRs(r,D_){
 function vistaAnalisis(){
  const wrap=$("wrap"),y0=wrap.scrollTop,r=el("div");r.id="inch";wrap.replaceChildren(r);cells=[];
  tarjetaResp(r);const D_=datosRs();barraRs(r,D_);
+ if(rs.v=="s")trSirvio(r,D_);
  const c=el("div");c.className="cd";c.id="cruce";r.append(c);
  if(rs.v=="g")graficaRs(c,D_);else if(rs.v=="t")tablaRs(c,D_);else sirvioRs(c,D_);
  if(rs.v!="s")semanaRs(r,D_);
+ if(rs.v=="g")trResumen(r,D_);
  rankingRs(r,D_);wrap.scrollTop=y0}
 const MK="trips-plan-monitoreo";let MON=[];try{MON=JSON.parse(localStorage.getItem(MK))||[]}catch(e){}
 const MONL={inc:"% incidencia de trips",bot:"Trips por botón",lpa:"Larvas por adulto",dano:"% daño por trips",area:"% área con trips o daño"};
@@ -1679,7 +1720,7 @@ function menuJefe(ancla){despliega(ancla,m=>{const R=respCfg(),v=verCfg();
  R.jf.n.forEach(n=>{const b=boton(m,n,"",()=>ponVer("jf|"+n),v.r=="jf"&&v.n==n?"on":""),c=Object.values(R.jf.b).filter(x=>x===n).length;b.append(el("small",c+(c==1?" bloque":" bloques")))});
  if(!R.jf.n.length){titM(m,"Todavía no hay jefes de finca");boton(m,"Agregarlos en Responsables","mas",()=>ir(SEC.find(s=>s[3]=="rsp")))}})}
 function render(){
- ULT=null;VERC=null;cierraPop();$("accF")?.remove();medir();const sec=SEC.find(activa);{const L=null,bs=document.body.style;document.body.classList.toggle("fis",L!==null);if(L!==null){bs.setProperty("--lab",TC[L][2]);bs.setProperty("--labs",TCL[L][0]);bs.setProperty("--labt",TCL[L][1])}}
+ ULT=null;VERC=null;TRC=null;cierraPop();$("accF")?.remove();medir();const sec=SEC.find(activa);{const L=null,bs=document.body.style;document.body.classList.toggle("fis",L!==null);if(L!==null){bs.setProperty("--lab",TC[L][2]);bs.setProperty("--labs",TCL[L][0]);bs.setProperty("--labt",TCL[L][1])}}
  const a=monday(year,wk),z=new Date(a);z.setDate(z.getDate()+6);
  const mes=d=>d.toLocaleDateString("es-CO",{month:"short"}).replace(".","");
  const rango=a.getDate()+(a.getMonth()==z.getMonth()?"":" "+mes(a))+" al "+z.getDate()+" de "+mes(z);
@@ -1868,7 +1909,7 @@ function vistaTablero(){
  const body=tb.createTBody(),ix=new Map(sems.map(w=>[w,indiceF(w)]));
  if(!lista_.length){const c=body.insertRow().insertCell();c.colSpan=18;c.textContent="No hay bloques con programación en la semana "+wk+".";c.className="vac"}
  lista_.forEach((nom,bi)=>{[0,1,2,3].forEach(k=>{const r=bi*4+k,f1=body.insertRow();f1.className=k?"e1":"e1 nb1";
-   if(!k){const c=thx(f1,"","fb",4);c.dataset.b=nom;c.append(el("b",nom.replace("Bloque ","")));c.append(el("small",camasF(ix.get(week)(nom,0,0))+" camas"));incChip(c,nom,!pcV)}
+   if(!k){const c=thx(f1,"","fb",4);c.dataset.b=nom;c.append(el("b",nom.replace("Bloque ","")));c.append(el("small",camasF(ix.get(week)(nom,0,0))+" camas"));incChip(c,nom,!pcV);trChips(c,nom)}
    const e=thx(f1,EST[k],"fe");e.style.left=an.b+"px";e.style.borderLeftColor=TC[k][2];
    dias.forEach(dd=>{const c=ix.get(dd.w)(nom,k,dd.d),base={c,k,r,g:dd.g,w:dd.w,bloque:nom};
     [0,1].forEach(s=>{const td=f1.insertCell();td.className=(s?"te":"tp d")+(dd.fes?" fes":"");const i=el("input");i.type="text";i.inputMode="numeric";i.enterKeyHint="next";i.autocomplete="off";
@@ -1933,7 +1974,7 @@ function vistaLabores(){
  if(!lista_.length){const c=body.insertRow().insertCell();c.colSpan=18;c.textContent="No hay bloques con programación en la semana "+wk+".";c.className="vac"}
  const cambia=f=>{marca();f();save();pintaLab()};
  lista_.forEach(nom=>{L_.forEach((L,i)=>{const f1=body.insertRow();f1.className=i?"e1":"e1 nb1";
-  if(!i){const c=thx(f1,"","fb",L_.length);c.dataset.b=nom;c.append(el("b",nom.replace("Bloque ","")));c.append(el("small",camasBl(nom)+" camas"));incChip(c,nom,!pcV)}
+  if(!i){const c=thx(f1,"","fb",L_.length);c.dataset.b=nom;c.append(el("b",nom.replace("Bloque ","")));c.append(el("small",camasBl(nom)+" camas"));incChip(c,nom,!pcV);trChips(c,nom)}
   const e=thx(f1,L.n,"fe");e.style.left=an.b+"px";e.style.borderLeftColor=L.c;
   const dd=info.get(nom)[i];
   dd.forEach((z,d)=>{[0,1].forEach(s=>{const td=f1.insertCell();td.className=(s?"te":"tp d")+(fes[d]?" fes":"");const b=el("button");b.type="button";b.className="lb";b.style.setProperty("--c",L.c);b.style.setProperty("--f",L.f);
@@ -2074,6 +2115,7 @@ function labsVista(){if(!res&&!con){if(cur==0)return ["de","te","ti","ta","cr","
 const cierraPop=()=>{const p=$("popb");if(p)p.remove()};
 function popBloque(b,ancla,fijo){cierraPop();const box=el("div");box.id="popb";if(!pcV)box.className="hoja";
  const t=el("div");t.className="pt_";t.append(el("b",b),el("span",camasBl(b).toLocaleString("es-CO")+" camas"));if(fijo){const x=el("button","✕");x.onclick=cierraPop;x.ariaLabel="Cerrar";t.append(x)}box.append(t);
+ {const q=trFicha(b);if(q)box.append(q)}
  const h=semanaISO(isoHoy()),S8=[];for(let n=7;n>=0;n--){const q=semAnt(h.a,h.s,n);S8.push({s:q.s,v:incDe(q.a,q.s).get(bKey(b))??null})}
  box.append(el("small","Incidencia, últimas 8 semanas ("+INCN[incCampo].toLowerCase()+")"));
  if(S8.some(x=>x.v!=null)){const g=el("div");g.className="mini";const W=362,H=92,[tope]=techo(Math.max(10,...S8.map(x=>x.v||0))*1.1),X=i=>18+i*(W-36)/7,Y=v=>16+(H-34)*(1-v/tope),pts=S8.map((x,i)=>x.v==null?null:{x:X(i),y:Y(x.v),v:x.v}).filter(Boolean),col={iv:"#3f9653",ia:"#b07d00",ir:"#c73434"};
@@ -2134,7 +2176,7 @@ function listaHoy(c,l,boton_){const ng=porLabor(l).length;porLabor(l).forEach(([
    cu.append(f)})})}
 const sinCfg=()=>!Object.keys(S).some(k=>/^CFG!(ry_|fr_|fb_|rangos)/.test(k));
 function avisoCfg(r){if(!sinCfg())return;const c=tarjeta(r,"Falta configurar");c.append(el("p","Sin rendimientos ni frecuencias la app no puede calcular personas ni avisar qué toca."));boton(c,"Ir a Rendimientos y frecuencias","",()=>ir(SEC.find(s=>s[3]=="ren")),"bt pr")}
-function vistaInicio(){const r=pagina();avisoCfg(r);const l=hoyLista(),g=el("div");g.className="dosc";r.append(g);
+function vistaInicio(){const r=pagina();avisoCfg(r);trHoy(r);const l=hoyLista(),g=el("div");g.className="dosc";r.append(g);
  const a=tarjeta(g,"Lo que toca hoy · "+txtG(hoyG()));if(l.length){boton(a.firstChild,"Compartir","comp",()=>compartirTxt(textoHoy(l)),"bt");listaHoy(a,l,true)}else a.append(vacioR("No hay labores programadas, por frecuencia ni atrasadas para hoy."));
  const col_=el("div");col_.className="colI";g.append(col_);
  /* cumplimiento de la semana actual */
