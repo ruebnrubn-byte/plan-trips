@@ -158,6 +158,10 @@ td input{color:var(--fg)}.pc tbody td{font-size:13px}.pc .cd.f4>.cp{margin:0}.im
 .trFi span,.trFi em{display:block;font:600 11px Montserrat,system-ui;font-style:normal;color:#66667a}.trFi b{font:800 20px Montserrat,system-ui}
 .trH{display:flex;align-items:center;gap:10px;border-bottom:1px solid #eee;padding:5px 0}.trH>.nbq{min-width:48px}.trH>small{color:#66667a;font-size:10.5px;white-space:nowrap}.trH>.bt{margin-left:auto}.trH>span{font-size:12px}
 .trHoy{margin-bottom:12px}.trHoy .trL{margin-top:8px}.trHoy>small{display:block;color:#66667a;font-size:11px}
+.tr3{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}.tr3 thead th{background:#403c6b;color:#fff;padding:6px 2px;font-size:12px}.tr3 thead th small{display:block;font-weight:500;font-size:10px;color:#e6e4f5!important}
+.tr3 td,.tr3 tbody th{text-align:center;padding:5px 1px;border-bottom:1px solid #eeedf5;white-space:nowrap}.tr3 tr.g td,.tr3 tr.g th{border-top:2px solid #b9b6d6}.tr3 tbody th{font-size:14px}
+.tr3 td.p{text-align:left;font-size:11px}.tr3 td.p i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px}.tr3 td.nd{color:#bbb}
+.tr3 em{font:700 10.5px Montserrat,system-ui;font-style:normal;margin-left:3px}.tr3 em.sube{color:#c62828}.tr3 em.baja{color:#2e7d4f}
 .trT{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.trT th,.trT td{border-bottom:1px solid #eee;padding:7px 4px;text-align:left}.trT td.baja{color:#2e7d4f;font-weight:700}.trT td.sube{color:#c62828;font-weight:700}
 .trL{display:flex;gap:14px;font:600 11.5px Montserrat,system-ui;margin-bottom:4px}.trL i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 .trF{display:flex;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:4px 0}.trF>b{width:40px;font:800 12.5px Montserrat,system-ui}.trF>div{flex:1}
@@ -977,6 +981,7 @@ function vistaTrampas(){
  const ley=()=>{const d=el("div");d.className="trL";TRAC.forEach(([n,c])=>{const x=el("span",n),q=el("i");q.style.background=c;x.prepend(q);d.append(x)});return d};
  const c1=caja((uno?"Bloque "+uno:verCfg().n?"Bloques de "+verCfg().n:"Toda la finca")+" por semana",dos);if(uno)dos.classList.add("solo1");c1.append(ley());const g=el("div");c1.append(g);
  g.innerHTML=trLineas(ver.slice(-12),D_,Math.max(260,g.clientWidth),pcV?320:220,uno);c1.append(el("small","Sin punto: semana sin lectura."));
+ trTabla(r,D_,ver,uno?[uno]:todosB);
  if(uno)return;
  /* barras: la última semana con lecturas de amarillas */
  const kb=[...ver].reverse().find(k=>trProm(D_[k],0)!=null)||ver.at(-1),bl=Object.keys(D_[kb]).filter(enVer).map(b=>[b,trProm(D_[kb],0,b),trProm(D_[kb],1,b)]).sort((p,q)=>Math.max(q[1]??0,q[2]??0)-Math.max(p[1]??0,p[2]??0));
@@ -984,6 +989,14 @@ function vistaTrampas(){
  bl.slice(0,traTodos?bl.length:8).forEach(z=>{const f=el("div");f.className="trF";f.append(el("b",z[0]));const d=el("div");[1,2].forEach(j=>{const l=el("div");if(z[j]==null){l.className="nd";l.textContent="sin dato"}else{const q=el("i");q.style.width=(z[j]/max*80)+"%";q.style.background=TRAC[j-1][1];l.append(q,el("span",trNum(z[j])))}d.append(l)});f.append(d);c2.append(f)});
  if(!bl.length)c2.append(el("p","No hay bloques para mostrar."));
  if(bl.length>8)boton(c2,traTodos?"Ver solo los 8 más altos":"Ver los "+bl.length+" bloques","",()=>{const y=wrap.scrollTop;traTodos=!traTodos;render();$("wrap").scrollTop=y},"trMas")}
+/* últimas tres semanas con lecturas, por bloque y placa; la tendencia compara con la lectura anterior de ese bloque (máximo 8 semanas atrás) */
+function trTabla(r,D_,ver,bl){const col=ver.slice(-3),ix=k=>semIdx(Math.floor(k/100),k%100),c=el("div");c.className="trC";c.append(el("h3","Últimas "+col.length+" semanas por bloque"),el("small","Trips por placa. La flecha compara con la lectura anterior del mismo bloque: verde bajó, rojo subió."));r.append(c);
+ const t=el("table");t.className="tr3";c.append(t);const h=t.createTHead().insertRow();["Bloque","Placa"].forEach(x=>h.append(el("th",x)));col.forEach(k=>{const th=el("th",semTxt(k));th.append(el("small",diaMes(ix(k)*7)));h.append(th)});
+ const tb=t.createTBody(),sin=[];bl.forEach(b=>{if(!col.some(k=>[0,1].some(i=>trProm(D_[k],i,b)!=null))){sin.push(b);return}
+  TRAC.forEach(([n,cl],i)=>{const tr=tb.insertRow();if(!i){tr.className="g";const th=el("th",b);th.rowSpan=2;tr.append(th)}const p=tr.insertCell(),q=el("i");q.style.background=cl;p.className="p";p.append(q,n=="Amarillas"?"Amar.":"Azul");
+   col.forEach(k=>{const td=tr.insertCell(),v=trProm(D_[k],i,b);if(v==null){td.textContent="—";td.className="nd";return}td.append(el("b",trNum(v)));
+    const a=ver.filter(z=>z<k&&ix(k)-ix(z)<=8&&trProm(D_[z],i,b)!=null).at(-1);if(a==null)return;const d=Math.round((v-trProm(D_[a],i,b))*10)/10,e=el("em",(d>0?"▲":d<0?"▼":"=")+(d?trNum(Math.abs(d)):""));e.className=d>0?"sube":d<0?"baja":"";e.title="Frente a la semana "+a%100;td.append(e)})})});
+ if(sin.length)c.append(el("small","Sin lecturas en estas semanas: "+sin.join(", ")+"."))}
 function trLineas(sem,D_,w,h,b){const vals=sem.map(k=>[trProm(D_[k],0,b),trProm(D_[k],1,b)]),max=Math.max(1,...vals.flat().map(v=>v??0))*1.2,n=sem.length,x=i=>n>1?30+i*(w-52)/(n-1):w/2,y=v=>h-22-v/max*(h-38),angosto=w<600;
  let o=`<svg width="${w}" height="${h}" role="img" aria-label="Trips por placa por semana" style="display:block;font:700 10.5px Montserrat,system-ui">`;
  for(let k=0;k<=2;k++){const v=Math.round(max*k/2.3);o+=`<line x1="26" x2="${w-6}" y1="${y(v)}" y2="${y(v)}" stroke="#ecebf3"/><text x="2" y="${y(v)+4}" fill="#77788a" font-weight="500">${v}</text>`}
