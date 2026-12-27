@@ -1178,7 +1178,7 @@ function panelBloque(pan,nom,F){pan.replaceChildren();
    const c=tr.insertCell();c.textContent=num(m);if(ant){const d=Math.round(100*(m-ant)/ant),s=el("small",(d>0?" ▲":d<0?" ▼":" =")+Math.abs(d)+"%");s.className=d>0?"sube":d<0?"baja":"";s.title="Cambio frente al conteo anterior";c.append(s)}});
   s3.append(tb);if(fs.length>5)s3.append(Object.assign(el("p","Se muestran los 5 más recientes de "+fs.length+" días con conteo."),{className:"nota"}))}
  /* monitoreo */
- {const mo=MON.filter(x=>x.b==normB(nom)&&x.f<=finI);if(mo.length){const gm={};mo.forEach(x=>(gm[x.f]=gm[x.f]||[]).push(x));const fm=Object.keys(gm).sort().reverse(),s=sec("Últimos monitoreos",mas);
+ {const mo=monV().filter(x=>x.b==normB(nom)&&x.f<=finI);if(mo.length){const gm={};mo.forEach(x=>(gm[x.f]=gm[x.f]||[]).push(x));const fm=Object.keys(gm).sort().reverse(),s=sec("Últimos monitoreos",mas);
   const tb=el("table");tb.className="crc";const q=tb.insertRow();["Fecha","Var.","% incid.","Trips/botón","% daño"].forEach(x=>q.append(el("th",x)));
   fm.slice(0,4).forEach((f,i)=>{const tr=tb.insertRow();tr.insertCell().textContent=fcorta(f).slice(0,5);const cv_=tr.insertCell();cv_.textContent=gm[f].length;cv_.title=gm[f].map(x=>x.v).join(", ");
    ["inc","bot","dano"].forEach(k=>{const m=medM(gm[f],k),c=tr.insertCell();c.textContent=m===null?"—":num(m);const fl=fm[i+1]?flecha(m,medM(gm[fm[i+1]],k)):null;if(fl)c.append(fl)})});
@@ -1194,8 +1194,15 @@ function panelBloque(pan,nom,F){pan.replaceChildren();
 /* incidencia de trips por bloque y semana: promedio ponderado por longitud de cama */
 let incCampo="inc";try{incCampo=localStorage.getItem("trips-plan-inc")||"inc"}catch(e){}
 const INCN={inc:"Trips adultos",area:"Trips o daño por trips"},incM={};
+/* monitoreo que entra en los cálculos: en cada semana, por bloque y variedad, solo la carga de fecha más reciente.
+   Una fila sin camas toma las camas conocidas de ese bloque y variedad. */
+let MVc=null,MVde=null,MVn=-1;
+function monV(){if(MVde===MON&&MVn===MON.length)return MVc;MVde=MON;MVn=MON.length;
+ const vk=x=>x.b+"|"+String(x.v||"").trim().replace(/\s+/g," ").toUpperCase(),sem=x=>{const s=semanaISO(x.f);return s.a+"|"+s.s+"|"+vk(x)},igual=x=>[x.f,vk(x),x.inc,x.bot,x.lpa,x.dano,x.area].join("|");
+ const largo=new Map,ult=new Map,conCamas=new Set;MON.slice().sort((a,b)=>a.f.localeCompare(b.f)).forEach(x=>{if(x.camas>0){largo.set(vk(x),x.camas);conCamas.add(igual(x))}ult.set(sem(x),x.f)});
+ return MVc=MON.filter(x=>x.f===ult.get(sem(x))&&(x.camas>0||!conCamas.has(igual(x)))).map(x=>x.camas>0?x:{...x,camas:largo.get(vk(x))??x.camas})}
 function incDe(y,w){const k=y+"|"+w+"|"+incCampo+"|"+MON.length;if(incM[k])return incM[k];const m=new Map;
- MON.forEach(x=>{const v=x[incCampo];if(v===null||v===undefined||isNaN(v))return;const s=semanaISO(x.f);if(s.a!=y||s.s!=w)return;const p=x.camas>0?x.camas:1,a=m.get(x.b)||[0,0];a[0]+=v*p;a[1]+=p;m.set(x.b,a)});
+ monV().forEach(x=>{const v=x[incCampo];if(v===null||v===undefined||isNaN(v))return;const s=semanaISO(x.f);if(s.a!=y||s.s!=w)return;const p=x.camas>0?x.camas:1,a=m.get(x.b)||[0,0];a[0]+=v*p;a[1]+=p;m.set(x.b,a)});
  const r=new Map;m.forEach(([s,p],b)=>r.set(b,s/p));return incM[k]=r}
 const tonoInc=v=>v<30?"iv":v<60?"ia":"ir";
 /* la incidencia que se muestra es la del último monitoreo hasta la semana elegida (igual en todas las pantallas) */
@@ -1242,7 +1249,7 @@ const TODAS_LAB=["de","te","ti","ta","cr","la"];
 const pondR=l=>{const p=l.reduce((a,x)=>a+x.p,0);return p?l.reduce((a,x)=>a+x.x*x.p,0)/p:null};
 function datosRs(){
  if(!rs.t)rs.t=incCampo;const [cp,nomT,un]=TIH.find(t=>t[0]==rs.t),val=v=>v==null?"—":num(v)+(un?" %":"");
- const dat=MON.filter(x=>x[cp]!==null&&x[cp]!==undefined&&!isNaN(x[cp])&&enVer(x.b)).map(x=>{const s=semanaISO(x.f);return {b:x.b,v:String(x.v||"Sin variedad").trim().replace(/\s+/g," ").toUpperCase(),p:x.camas>0?x.camas:1,x:x[cp],s:semIdx(s.a,s.s)}});
+ const dat=monV().filter(x=>x[cp]!==null&&x[cp]!==undefined&&!isNaN(x[cp])&&enVer(x.b)).map(x=>{const s=semanaISO(x.f);return {b:x.b,v:String(x.v||"Sin variedad").trim().replace(/\s+/g," ").toUpperCase(),p:x.camas>0?x.camas:1,x:x[cp],s:semIdx(s.a,s.s)}});
  const B=[...new Set([...listaBloques(),...MON.map(x=>x.b)])].filter((b,_,l)=>enVer(b)||!l.some(enVer)).sort((a,b)=>a.localeCompare(b,"es",{numeric:true}));
  rs.bl=rs.bl.filter(b=>B.includes(b));
  const vars=[...new Set(dat.filter(x=>!rs.bl.length||rs.bl.includes(x.b)).map(x=>x.v))].sort((a,b)=>a.localeCompare(b,"es"));
