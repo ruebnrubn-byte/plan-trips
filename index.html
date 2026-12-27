@@ -1041,11 +1041,6 @@ function trChips(caja,nom){const r=trUlt(nom);if(!trHay(r))return;const d=el("di
 const trLey=()=>{const d=el("div");d.className="trL";TRAC.forEach(([n,c])=>{const x=el("span",n),q=el("i");q.style.background=c;x.prepend(q);d.append(x)});return d};
 function trFicha(b){const r=trUlt(b,semHoy()>semIdx(year,wk)?semIdx(year,wk):semHoy());if(!trHay(r))return null;const c=el("div");c.className="trFi";c.append(el("small","Trampas · trips por placa"));
  r.forEach((v,i)=>{const x=el("div");x.append(el("span",TRAC[i][0]),el("b",trNum(v?.v)),el("em",v?"sem. "+v.s:"sin lectura"));x.style.borderColor=TRAC[i][1];c.append(x)});return c}
-function irProgramar(b){ir(SEC.find(s=>s[4]=="so"));requestAnimationFrame(()=>{const t=document.querySelector('#wrap [data-b="'+b+'"]');if(t)t.scrollIntoView({block:"center",inline:"nearest"})})}
-function trHoy(r){const l=bloquesF().filter(enVer).map(b=>({b,r:trUlt(b,semHoy())})).filter(x=>trHay(x.r)),m=x=>Math.max(x.r[0]?.v??0,x.r[1]?.v??0);if(!l.length)return;
- const c=tarjeta(r,"Trampas: bloques a revisar");c.classList.add("trHoy");
- l.sort((a,b)=>m(b)-m(a)).slice(0,4).forEach(x=>{const f=el("div");f.className="trH";const n=el("button",nBl(x.b));n.className="nbq";n.onclick=()=>popBloque(x.b,n,true);f.append(n,trCuad(x.r[0],0),trCuad(x.r[1],1),el("small","sem. "+Math.max(x.r[0]?.s??0,x.r[1]?.s??0)));boton(f,"Programar","",()=>irProgramar(x.b),"bt");c.append(f)});
- c.append(trLey(),el("small","Los cuatro bloques con más trips por placa."))}
 function trResumen(r,D_){const T=trDatos(),hasta=year*100+wk,ks=Object.keys(T).map(Number).sort((a,b)=>a-b).filter(k=>k<=hasta&&(trProm(T[k],0,D_.alc)!=null||trProm(T[k],1,D_.alc)!=null)).slice(-12);if(!ks.length)return;
  const c=el("div");c.className="cd";c.append(el("h3","Trampas · trips por placa"),trLey());const g=el("div");c.append(g);r.append(c);
  g.innerHTML=trLineas(ks,T,Math.max(260,g.clientWidth),pcV?300:220,D_.alc)}
@@ -2176,7 +2171,7 @@ function listaHoy(c,l,boton_){const ng=porLabor(l).length;porLabor(l).forEach(([
    cu.append(f)})})}
 const sinCfg=()=>!Object.keys(S).some(k=>/^CFG!(ry_|fr_|fb_|rangos)/.test(k));
 function avisoCfg(r){if(!sinCfg())return;const c=tarjeta(r,"Falta configurar");c.append(el("p","Sin rendimientos ni frecuencias la app no puede calcular personas ni avisar qué toca."));boton(c,"Ir a Rendimientos y frecuencias","",()=>ir(SEC.find(s=>s[3]=="ren")),"bt pr")}
-function vistaInicio(){const r=pagina();avisoCfg(r);trHoy(r);const l=hoyLista(),g=el("div");g.className="dosc";r.append(g);
+function vistaInicio(){const r=pagina();avisoCfg(r);const l=hoyLista(),g=el("div");g.className="dosc";r.append(g);
  const a=tarjeta(g,"Lo que toca hoy · "+txtG(hoyG()));if(l.length){boton(a.firstChild,"Compartir","comp",()=>compartirTxt(textoHoy(l)),"bt");listaHoy(a,l,true)}else a.append(vacioR("No hay labores programadas, por frecuencia ni atrasadas para hoy."));
  const col_=el("div");col_.className="colI";g.append(col_);
  /* cumplimiento de la semana actual */
