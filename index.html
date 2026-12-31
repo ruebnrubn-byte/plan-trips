@@ -1388,7 +1388,37 @@ function semCasillas(c,titulo,ops,marcados,alTocar){
  c.append(Object.assign(el("p",titulo),{className:"semr"}));const d=el("div");d.className="semch";c.append(d);
  ops.forEach(([id,t,vacio])=>{const i=marcados.indexOf(id),b=el("button");b.type="button";b.className=(i>=0?"on":"")+(vacio?" vacio":"");b.setAttribute("aria-pressed",i>=0);
   b.append(el("i",i>=0?"✓":""),el("span",t));if(i>=0&&marcados===SEMV.g&&marcados.length>1)b.append(el("small",(i+1)+"º"));b.onclick=()=>alTocar(id,i,vacio);d.append(b)})}
+/* ventana de la tabla Semanas: placas y estrategias físicas hechas */
+function fichaFis(nombres,titulo,w,sems,ancla,fijo,verGraf){
+ cierraPop();const hg=hoyG(),bs=nombres.map(n=>bloquesF().find(x=>bKey(x)===bKey(n))).filter(Boolean),box=el("div");box.id="popb";if(!pcV)box.className="hoja";
+ const camas=bs.reduce((a,b)=>a+camasF(indiceF(w)(b,0,0)),0);
+ const t=el("div");t.className="pt_";t.append(el("b",titulo),el("span",camas.toLocaleString("es-CO")+" camas"+(bs.length>1?" · "+bs.length+" bloques":"")));const x=el("button","✕");x.onclick=cierraPop;t.append(x);box.append(t);
+ /* placas: última lectura de cada color y las anteriores */
+ const T=trDatos(),ks=Object.keys(T).map(Number).filter(k=>semIdx(Math.floor(k/100),k%100)<=w).sort((a,b)=>b-a),lect=ks.map(k=>({s:k%100,v:[0,1].map(i=>trProm(T[k],i,nombres))})).filter(x=>x.v[0]!=null||x.v[1]!=null);
+ box.append(Object.assign(el("b","Placas · trips por placa"),{className:"pdT"}));
+ if(!lect.length)box.append(el("p","Sin lecturas de placas."));
+ else{const tb=el("table"),hr=tb.insertRow();["Semana",TRAC[0][0],TRAC[1][0]].forEach(v=>hr.append(el("th",v)));
+  lect.slice(0,4).forEach((x,j)=>{const r=tb.insertRow();r.insertCell().textContent="S"+x.s;[0,1].forEach(i=>{const td=r.insertCell();if(x.v[i]==null){td.textContent="—";return}td.textContent=trNum(x.v[i]);const ant=lect.slice(j+1).find(y=>y.v[i]!=null);if(ant&&x.v[i]!==ant.v[i]){const up=x.v[i]>ant.v[i],f=el("span",up?" ▲":" ▼");f.style.color=up?"#c62828":"#1e7a45";td.append(f)}})});box.append(tb)}
+ /* estrategias físicas en lista, semana por semana */
+ box.append(Object.assign(el("b","Estrategias físicas, día por día"),{className:"pdT"}));
+ const cols=el("div");cols.className="fcols";if(pcV)cols.style.cssText="display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start";box.append(cols);
+ sems.slice().reverse().forEach(sw=>{const ix=indiceF(sw),filas=[],blq=el("div");let sp=0,sh=0;cols.append(blq);
+  for(let d=0;d<7;d++)ORDEN.forEach(k=>{let p=0,h=0;bs.forEach(b=>{const c=ix(b,k,d);p+=vP(c);h+=vE(c)});const g=sw*7+d;if(!p&&!h)return;filas.push({d,k,p,h,fut:g>hg&&!h});if(p&&g<=hg){sp+=p;sh+=Math.min(p,h)}});
+  const cab=el("div");cab.style.cssText="display:flex;justify-content:space-between;background:#eceaf6;border-radius:6px;padding:4px 8px;margin:8px 0 2px;font-size:12px";
+  cab.append(el("b","Semana "+sS(sw)),el("span",sp?pct(sh,sp)+" % · "+sh+" de "+sp+" camas":filas.length?"sin programación":"sin labores"));blq.append(cab);
+  filas.forEach(x=>{const f=el("div");f.className="pd";const fe=fechaG(sw*7+x.d),n=el("b",TC[x.k][0]);n.style.color=TC[x.k][2];const br=el("span"),i=el("i"),q=x.p?pct(x.h,x.p):null;i.style.cssText="background:"+TC[x.k][2]+";width:"+(x.fut?0:q??100)+"%";br.append(i);
+   const em=el("em",x.fut?"pendiente":q==null?"hecho":q+" %");if(x.fut)em.className="nd";else em.append(el("small",x.p?x.h+"/"+x.p:x.h+" sin prog."));f.append(el("b",DIAS[x.d]+" "+fe.getDate()),n,br,em);blq.append(f)})});
+ if(verGraf)boton(box,"Ver gráfica del bloque","",()=>{cierraPop();verGraf()},"bt pr");
+ if(pcV){box.style.width="700px";if(fijo)box.dataset.fijo=1;box.onmouseenter=()=>clearTimeout(popT);box.onmouseleave=()=>{if(!box.dataset.fijo)popT=setTimeout(cierraPop,200)}}else box.style.overflow="auto";
+ document.body.append(box);
+ if(pcV&&ancla){const r=ancla.getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight,der=r.right+8+bw<=innerWidth-8;box.style.left=Math.max(8,der?r.right+8:Math.min(r.left-bw-8,innerWidth-bw-8))+"px";box.style.top=Math.max(8,Math.min(r.top-40,innerHeight-bh-8))+"px"}}
+/* con mouse aparece al pasar; con un clic queda fija; en el celular se abre al tocar */
+function semFicha(e,w,ancla,fijo){const bl=e.tipo=="bl";fichaFis(e.bs,bl?"Bloque "+e.nom:e.nom,w,[3,2,1,0].map(n=>w-n),ancla,fijo,bl?()=>{rs.bl=[e.nom];rs.v="g";render();$("wrap").scrollTo(0,0)}:null)}
+function semSobre(celda,e,w){
+ celda.onmouseenter=()=>{if(!pcV||$("popb")?.dataset.fijo)return;clearTimeout(popT);popT=setTimeout(()=>{if(celda.isConnected)semFicha(e,w,celda)},350)};
+ celda.onmouseleave=()=>{if(!pcV||$("popb")?.dataset.fijo)return;clearTimeout(popT);popT=setTimeout(cierraPop,250)}}
 function semanasRs(c,D_){
+ cierraPop();clearTimeout(popT);
  const Rc=respCfg(),R=datosSemanas(D_),d=el("div");d.className="ctl semc";d.append(el("h3","Comparativo por semana"));c.append(d);
  semCasillas(c,"Parámetros (filas)",TIH.map(t=>[t[0],t[1]]),SEMV.p,(id,i)=>{if(i<0)SEMV.p.push(id);else if(SEMV.p.length>1)SEMV.p.splice(i,1);else{toast("Deje al menos un parámetro.");return}semGuarda();render()});
  semCasillas(c,"Agrupar por (el número es el orden de la jerarquía)",ROLES.map(([r,t])=>[r,t,!Rc[r].n.length]),SEMV.g,(id,i,vacio)=>{if(i>=0)SEMV.g.splice(i,1);else if(vacio){toast("Primero agregue los nombres en Responsables.");return}else SEMV.g.push(id);semGuarda();render()});
@@ -1409,12 +1439,14 @@ function semanasRs(c,D_){
  R.ent.forEach(e=>{e.filas.forEach((f,j)=>{const tr=t.insertRow();tr.className=e.tipo+(j?"":" ini")+(e.tipo=="gr"?" n"+Math.min(e.nivel,3):"");
    if(!j){if(pcV&&e.tipo!="tot"){const vac=e.tipo=="bl"?nG:e.nivel;for(let i=0;i<vac;i++){const x=tr.insertCell();x.className="hueco";x.rowSpan=k}}
      const td=tr.insertCell();td.className="nm";td.rowSpan=k;if(pcV)td.colSpan=e.tipo=="tot"?nL:e.tipo=="bl"?1:nL-e.nivel;else td.style.paddingLeft=(6+(e.tipo=="tot"?0:e.nivel*11))+"px";
-     td.textContent=(e.tipo=="gr"?(e.cerrado?"▸ ":"▾ "):"")+e.nom;td.title=e.nom;
+     td.textContent=(e.tipo=="gr"?(e.cerrado?"▸ ":"▾ "):"")+e.nom;
+     semSobre(td,e,R.sems.at(-1));
      if(e.tipo=="gr"&&pcV)td.append(el("small"," · "+e.bs.length+(e.bs.length==1?" bloque":" bloques")));
-     if(e.tipo!="tot"){td.tabIndex=0;td.style.cursor="pointer";const o=e.tipo=="gr"?()=>{const i=SEMV.c.indexOf(e.k);if(i<0)SEMV.c.push(e.k);else SEMV.c.splice(i,1);semGuarda();render()}:()=>{rs.bl=[e.nom];rs.v="g";render();$("wrap").scrollTo(0,0)};
-      if(e.tipo=="bl")td.title="Ver la gráfica del bloque "+e.nom;td.onclick=o;td.onkeydown=ev=>{if(ev.key=="Enter"){ev.preventDefault();o()}}}}
+     if(e.tipo!="tot"){td.tabIndex=0;td.style.cursor="pointer";const o=e.tipo=="gr"?()=>{const i=SEMV.c.indexOf(e.k);if(i<0)SEMV.c.push(e.k);else SEMV.c.splice(i,1);semGuarda();render()}:()=>{clearTimeout(popT);if(pcV){rs.bl=[e.nom];rs.v="g";render();$("wrap").scrollTo(0,0)}else semFicha(e,R.sems.at(-1),td)};
+      td.onclick=o;td.onkeydown=ev=>{if(ev.key=="Enter"){ev.preventDefault();o()}}}}
    if(k>1){const x=tr.insertCell();x.className="par";x.textContent=SEM_CORTO[f.t[0]];x.title=f.t[1]}
-   f.c.forEach(v=>{const x=tr.insertCell();x.textContent=v.t;x.style.background=v.bg;x.style.color=v.col;if(v.f){const s=el("span"," "+v.f[0]);s.style.color=v.f[1];x.append(s)}})})});
+   f.c.forEach(v=>{const x=tr.insertCell();x.textContent=v.t;x.style.background=v.bg;x.style.color=v.col;if(v.f){const s=el("span"," "+v.f[0]);s.style.color=v.f[1];x.append(s)}})
+   ;[...tr.cells].slice(-R.sems.length).forEach((x,i)=>{semSobre(x,e,R.sems[i]);x.style.cursor="pointer";x.onclick=()=>{clearTimeout(popT);semFicha(e,R.sems[i],x,true)}})})});
  const nota=["▲ subió y ▼ bajó frente a la semana anterior, comparando solo los bloques medidos en ambas."];
  if(R.P.some(p=>p[2]))nota.push("Porcentajes: verde menos de 30, amarillo 30 a 59 y rojo 60 o más.");
  if(SEMV.u&&R.med<R.n)nota.push("Los totales y grupos incluyen solo los "+R.med+" bloques con datos en la S"+sS(R.sems.at(-1))+".");
