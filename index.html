@@ -1362,7 +1362,7 @@ function graficaRs(c,D_){
 function datosSemanas(D_){
  const sems=[...new Set(D_.dat.map(x=>x.s).filter(x=>x<=week))].sort((a,b)=>a-b).slice(pcV?-8:-4),n=sems.length;
  const filas=D_.alc.map(b=>({b,v:sems.map(s=>D_.incS([b],s))})).filter(f=>f.v.some(x=>x!=null));
- const ult=f=>{for(let i=n-1;i>=0;i--)if(f.v[i]!=null)return f.v[i];return -1};filas.sort((a,b)=>ult(b)-ult(a));
+ const ult=f=>{for(let i=n-1;i>=0;i--)if(f.v[i]!=null)return f.v[i];return -1};filas.sort((a,b)=>rs.semO=="num"?a.b.localeCompare(b.b,"es",{numeric:true}):ult(b)-ult(a));
  /* el cambio del total solo cuenta bloques medidos en las dos semanas, para no comparar grupos distintos */
  const hayPar=n>1&&sems[n-1]-sems[n-2]==1,com=hayPar?filas.filter(f=>f.v[n-1]!=null&&f.v[n-2]!=null).map(f=>f.b):[];
  const dif=(p,a)=>p==null||a==null?null:a-p;
@@ -1382,6 +1382,7 @@ function semanasRs(c,D_){
  const w=el("div");w.className="semw";c.append(w);const t=el("table");w.append(t);
  const cg=el("colgroup");[pcV?16:19,...R.sems.map(()=>0),pcV?11:18].forEach(a=>{const k=el("col");if(a)k.style.width=a+"%";cg.append(k)});t.append(cg);
  const hr=t.insertRow();["Bloque",...R.sems.map(x=>"S"+sS(x)),pcV?"Cambio":"Camb."].forEach(x=>hr.append(el("th",x)));
+ {const h=hr.cells[0],n_=rs.semO=="num",o=()=>{rs.semO=n_?"inc":"num";render()};h.textContent="Bloque "+(n_?"↑":"↕");h.tabIndex=0;h.style.cursor="pointer";h.title=n_?"Ordenar de mayor a menor incidencia":"Ordenar por número de bloque";h.onclick=o;h.onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();o()}}}
  const fila=(f,tot)=>{const tr=t.insertRow();if(tot)tr.className="tot";const n=tr.insertCell();n.textContent=tot&&pcV&&f.b=="Finca"?"Toda la finca":f.b;
   f.v.forEach(v=>{const td=tr.insertCell(),k=semTono(v,D_);td.textContent=semVal(v,D_);td.style.background=k[0];td.style.color=k[1]});
   const q=semDif(f.d,D_),td=tr.insertCell();td.textContent=q[0];td.style.color=q[1];td.className="dif";
