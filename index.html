@@ -2290,7 +2290,7 @@ function marcaToca(td,b,id,g){const L=LID[id],m=estadoDia(b,id,g);td.classList.t
  if(m){td.style.setProperty("--dk",L.c);td.style.setProperty("--dc",L.f+"aa");td.dataset.tip=m.t=="sig"?L.n+": volvería a tocar este día (cada "+m.n+" días), si se cumple la anterior":m.t=="atr"?L.n+": atrasada, tocaba el "+txtG(m.p):L.n+": toca este día (cada "+m.n+" días)"+(m.dom?". Caía domingo: pasa al lunes":"");if(!td.title||td.dataset.auto){td.title=td.dataset.tip;td.dataset.auto=1}}
  else if(td.dataset.auto){td.title="";delete td.dataset.auto}}
 /* ---- responsables y filtro «Ver» ---- */
-const ROLES=[["jf","Jefe de finca"],["sa","Supervisor de área"],["mp","Supervisor MIPE"]];
+const ROLES=[["jf","Jefe de finca"],["sa","Supervisor de área"],["mp","Supervisor MIPE"],["mm","Monitor MIPE"]];
 const respCfg=()=>{const o=cfgJ("resp",{});ROLES.forEach(([r])=>{o[r]=o[r]||{};o[r].n=o[r].n||[];o[r].b=o[r].b||{}});return o};
 let VER="";try{VER=localStorage.getItem("trips-plan-ver")||""}catch(e){}
 let VERC=null;
